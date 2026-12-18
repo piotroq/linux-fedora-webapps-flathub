@@ -29,6 +29,11 @@ def load_state(app_id):
 
     assert state["app_id"] == app_id
     state["icon"] = Path(state["icon"])
+
+    # Backfill options added in newer versions so old states keep working.
+    state.setdefault("show_tabs", False)
+    state.setdefault("user_agent", "")
+
     return state
 
 

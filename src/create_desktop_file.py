@@ -36,7 +36,16 @@ def write_desktop_file(parent, app_id, name, icon_path):
         try:
             variant = portal.dynamic_launcher_prepare_install_finish(result)
             token = variant["token"]
-            desktop_file_content = f"[Desktop Entry]\nExec =webapps {app_id}\nTerminal=false\nType=Application\nCategories=Network;"
+            # WMClass must match the application id used by WebAppWindow so the
+            # desktop environment groups windows and shows the launcher icon.
+            desktop_file_content = (
+                f"[Desktop Entry]\n"
+                f"Exec =webapps {app_id}\n"
+                f"Terminal=false\n"
+                f"Type=Application\n"
+                f"Categories=Network;\n"
+                f"StartupWMClass={APP_ID}.{app_id}\n"
+            )
             portal.dynamic_launcher_install(token, name_desktop_file(app_id), desktop_file_content)
 
         except Exception as e:
