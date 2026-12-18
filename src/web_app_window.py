@@ -17,7 +17,6 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-import os
 from pathlib import Path
 from urllib import parse
 
@@ -35,7 +34,7 @@ from .web_app_state import (
 gi.require_version("Adw", "1")
 gi.require_version("WebKit", "6.0")
 
-from gi.repository import Adw, GLib, Gtk, WebKit
+from gi.repository import Adw, GLib, Gio, Gtk, WebKit
 
 
 @Gtk.Template(resource_path="/net/codelogistics/webapps/web_app_window.ui")
@@ -48,6 +47,10 @@ class WebAppWindow(Adw.ApplicationWindow):
     forward_button = Gtk.Template.Child()
     reload_button = Gtk.Template.Child()
     hide_button = Gtk.Template.Child()
+    tabs_menu_button = Gtk.Template.Child()
+    tabs_revealer = Gtk.Template.Child()
+    tab_list_box = Gtk.Template.Child()
+    new_tab_button = Gtk.Template.Child()
     toast_overlay = Gtk.Template.Child()
     progressbar = Gtk.Template.Child()
 
@@ -57,45 +60,42 @@ class WebAppWindow(Adw.ApplicationWindow):
         self.set_title(name)
         GLib.set_application_name(name)
 
+        self.state = state
+        self.app_id = state["app_id"]
+
+        # Each web app gets its own application ID (net.codelogistics.webapps.<app_id>)
+        # and is registered as a separate desktop entry, so it appears and runs as an
+        # independent, isolated application - not as a window of the Web Apps browser.
+        Gio.Application.set_application_id(f"{APP_ID}.{self.app_id}")
+
+        self.network_session = self._create_network_session(state)
+        self.tabs = []
+        self.current_tab = None
+
+        # Adwaita icons for web apps are stored under the app id as icon name,
+        # e.g. net.codelogistics.webapps.webapp_xxx (icons/192x192/*.png).
+        self.app_icon_name = paths.app_icon_file(self.app_id).stem
+
         self.set_default_icon_name(APP_ID)
+        # Adw.ApplicationWindow overrides get_icon_name(); use the property so
+        # each web app shows its own icon in the taskbar/window switcher.
+        self.set_property("icon-name", self.app_icon_name)
         self.connect("close-request", self.on_close, state)
 
         application.create_action(
             "close_webapp", lambda *_: self.close(), ["<primary>w"]
         )
-        app_id = state["app_id"]
 
-        network_session = WebKit.NetworkSession.new_ephemeral()
-        if not state["incognito"]:
-            data_dir = paths.app_webkitgtk_data(app_id)
-            cache_dir = paths.app_webkitgtk_cache(app_id)
+        # Per-window actions so they always target the active window/tab
+        self.add_window_action(
+            "new-tab", lambda *_: self.new_tab(), ["<primary>t"]
+        )
+        self.add_window_action(
+            "close-tab", lambda *_: self.close_current_tab(), ["<primary>w"]
+        )
+        self.add_window_action("show-tabs", self.on_show_tabs)
 
-            network_session = WebKit.NetworkSession.new(str(data_dir), str(cache_dir))
-            cookies = network_session.get_cookie_manager()
-        self.webview = WebKit.WebView(network_session=network_session)
-        settings = self.webview.get_settings()
-        settings.set_enable_media_capabilities(True)
-        settings.set_enable_encrypted_media(True)
-        settings.set_enable_webrtc(True)
-
-        if not state["javascript"]:
-            settings.set_enable_javascript(False)
-
-        if not state["incognito"]:
-            storage = WebKit.CookiePersistentStorage.TEXT
-            policy = WebKit.CookieAcceptPolicy.ALWAYS
-            cookies.set_accept_policy(policy)
-            cookies.set_persistent_storage(
-                str(paths.app_webkitgtk_cookies(app_id)),
-                storage,
-            )
-
-        self.webview.set_vexpand(True)
-        if state["url"] == "":
-            state["url"] = "about:blank"
-        self.webview.load_uri(state["url"])
-
-        self.toast_overlay.set_child(self.webview)
+        self.toast_overlay.set_empty()
 
         if state["loading_bar"]:
             self.progressbar.set_visible(True)
@@ -103,75 +103,81 @@ class WebAppWindow(Adw.ApplicationWindow):
             self.progressbar.set_visible(False)
 
         # Translators: this is for going back in the browser
-        self.back_button.connect("clicked", lambda button: self.webview.go_back())
+        self.back_button.connect("clicked", lambda button: self._current_call("go_back"))
         application.create_action(
-            "back", lambda *_: self.webview.go_back(), ["<alt>Left", "Back"]
+            "back", lambda *_: self._current_call("go_back"), ["<alt>Left", "Back"]
         )
 
         # Translators: this is for going back in the browser
-        self.forward_button.connect("clicked", lambda button: self.webview.go_forward())
+        self.forward_button.connect(
+            "clicked", lambda button: self._current_call("go_forward")
+        )
         application.create_action(
-            "forward", lambda *_: self.webview.go_forward(), ["<alt>Right", "Forward"]
+            "forward",
+            lambda *_: self._current_call("go_forward"),
+            ["<alt>Right", "Forward"],
         )
 
         self.reload_button.connect("clicked", self.on_reload_clicked)
         self.hide_button.connect("clicked", self.on_hide)
+        self.new_tab_button.connect("clicked", lambda button: self.new_tab())
 
-        if state["show_navigation"]:
-            self.back_button.set_visible(True)
-            self.forward_button.set_visible(True)
-            self.reload_button.set_visible(True)
-            self.hide_button.set_visible(True)
-        else:
-            self.back_button.set_visible(False)
-            self.forward_button.set_visible(False)
-            self.reload_button.set_visible(False)
-            self.hide_button.set_visible(False)
-
-        if state.get("user_agent"):
-            settings.set_user_agent(state["user_agent"])
-
-        self.webview.connect("load-changed", self.on_load_changed)
-        self.webview.connect("notify::estimated-load-progress", self.on_load_progress)
-        self.webview.connect(
-            "create",
-            lambda webview, nav_action: self.on_create(
-                nav_action.get_request().get_uri(), state
-            ),
+        # The headerbar (menu bar of the browser-like window) can be hidden
+        # per web app. When it is hidden, the window acts as a standalone
+        # application window without any browser chrome.
+        show_headerbar = state["show_navigation"]
+        self.headerbar.set_visible(show_headerbar)
+        self.toolbar.set_top_bar_style(
+            Adw.ToolbarStyle.FLAT if show_headerbar else Adw.ToolbarStyle.REVEALED
         )
-        self.webview.connect("context-menu", self.on_context_menu)
-        self.webview.connect("decide-policy", self.on_decide_policy, state)
-        self.webview.connect("permission-request", self.on_permission_request, state)
+        for button in (
+            self.back_button,
+            self.forward_button,
+            self.reload_button,
+            self.hide_button,
+            self.tabs_menu_button,
+        ):
+            button.set_visible(show_headerbar)
+
+        # Tab bar visibility can be toggled at runtime (e.g. fullscreen),
+        # so use a revealer; only reveal it when the feature is enabled.
+        self.show_tabs = bool(state.get("show_tabs", False))
+        self.tabs_revealer.set_reveal_child(False)
+        if not self.show_tabs:
+            self.tabs_menu_button.set_visible(False)
+
         self.connect("notify::fullscreened", lambda *_: self.on_fullscreen())
-
-        session = self.webview.get_network_session()
-        session.connect("download-started", self.on_download)
-
-        application.create_action(
-            "zoom-in",
-            lambda *_: self.webview.set_zoom_level(self.webview.get_zoom_level() + 0.1),
-            ["<ctrl>plus"],
-        )
-        application.create_action(
-            "zoom-out",
-            lambda *_: self.webview.set_zoom_level(self.webview.get_zoom_level() - 0.1),
-            ["<ctrl>minus"],
-        )
-        application.create_action(
-            "zoom-restore", lambda *_: self.webview.set_zoom_level(1), ["<ctrl>0"]
-        )
-        application.create_action(
-            "reload", lambda *_: self.webview.reload(), ["<Control>r"]
-        )
-        application.create_action(
-            "fullscreen", lambda *_: self.toggle_fullscreen(), ["F11"]
-        )
 
         current_dir = Path(__file__).parent
         exceptions_file = current_dir / "exceptions.txt"
         self.exceptions = exceptions_file.read_text().splitlines()
 
-        restore_window = load_window_state(app_id)
+        if state["url"] == "":
+            state["url"] = "about:blank"
+        self.new_tab(state["url"])
+        self.update_chrome()
+
+        application.create_action(
+            "zoom-in",
+            lambda *_: self._set_zoom(self._get_zoom() + 0.1),
+            ["<ctrl>plus"],
+        )
+        application.create_action(
+            "zoom-out",
+            lambda *_: self._set_zoom(self._get_zoom() - 0.1),
+            ["<ctrl>minus"],
+        )
+        application.create_action(
+            "zoom-restore", lambda *_: self._set_zoom(1), ["<ctrl>0"]
+        )
+        application.create_action(
+            "reload", lambda *_: self._current_call("reload"), ["<Control>r"]
+        )
+        application.create_action(
+            "fullscreen", lambda *_: self.toggle_fullscreen(), ["F11"]
+        )
+
+        restore_window = load_window_state(self.app_id)
         if restore_window is not None:
             if restore_window[0] == "True":
                 self.maximize()
@@ -182,25 +188,195 @@ class WebAppWindow(Adw.ApplicationWindow):
                         int(restore_window[1].split("x")[1]),
                     )
                 if len(restore_window) > 2 and restore_window[2]:
-                    self.webview.set_zoom_level(float(restore_window[2]))
+                    self._set_zoom(float(restore_window[2]))
         else:
             save_window_state(
-                app_id, self.is_maximized(), self.get_width(), self.get_height()
+                self.app_id, self.is_maximized(), self.get_width(), self.get_height()
             )
 
+    def add_window_action(self, name, callback, shortcuts=None):
+        action = Gio.SimpleAction.new(name, None)
+        action.connect("activate", callback)
+        self.add_action(action)
+        if shortcuts:
+            self.set_accels_for_action(f"win.{name}", shortcuts)
+
+    def _create_network_session(self, state):
+        network_session = WebKit.NetworkSession.new_ephemeral()
+        if not state["incognito"]:
+            data_dir = paths.app_webkitgtk_data(state["app_id"])
+            cache_dir = paths.app_webkitgtk_cache(state["app_id"])
+
+            network_session = WebKit.NetworkSession.new(str(data_dir), str(cache_dir))
+            cookies = network_session.get_cookie_manager()
+
+            storage = WebKit.CookiePersistentStorage.TEXT
+            policy = WebKit.CookieAcceptPolicy.ALWAYS
+            cookies.set_accept_policy(policy)
+            cookies.set_persistent_storage(
+                str(paths.app_webkitgtk_cookies(state["app_id"])),
+                storage,
+            )
+        return network_session
+
+    def _create_webview(self):
+        webview = WebKit.WebView(network_session=self.network_session)
+        settings = webview.get_settings()
+        settings.set_enable_media_capabilities(True)
+        settings.set_enable_encrypted_media(True)
+        settings.set_enable_webrtc(True)
+
+        if not self.state["javascript"]:
+            settings.set_enable_javascript(False)
+
+        if self.state.get("user_agent"):
+            settings.set_user_agent(self.state["user_agent"])
+
+        webview.set_vexpand(True)
+        webview.set_hexpand(True)
+
+        webview.connect("load-changed", self.on_load_changed)
+        webview.connect("notify::estimated-load-progress", self.on_load_progress)
+        webview.connect("notify::title", self.on_title_changed)
+        webview.connect(
+            "create",
+            lambda wv, nav_action: self.on_create(
+                nav_action.get_request().get_uri(), self.state
+            ),
+        )
+        webview.connect("context-menu", self.on_context_menu)
+        webview.connect("decide-policy", self.on_decide_policy, self.state)
+        webview.connect(
+            "permission-request", self.on_permission_request, self.state
+        )
+
+        webview.get_network_session().connect("download-started", self.on_download)
+        return webview
+
+    def get_current_webview_or_none(self):
+        return self.current_tab["webview"] if self.current_tab else None
+
+    def _current_call(self, method):
+        webview = self.get_current_webview_or_none()
+        if webview is not None:
+            getattr(webview, method)()
+
+    def _get_zoom(self):
+        webview = self.get_current_webview_or_none()
+        return webview.get_zoom_level() if webview else 1.0
+
+    def _set_zoom(self, level):
+        webview = self.get_current_webview_or_none()
+        if webview is not None:
+            webview.set_zoom_level(level)
+
+    def new_tab(self, uri=None):
+        if uri is None:
+            uri = self.state["url"] or "about:blank"
+
+        webview = self._create_webview()
+        tab = {
+            "webview": webview,
+            "button": None,
+        }
+
+        button = Gtk.ToggleButton.new()
+        button.add_css_class("flat")
+        button.set_tooltip_text(uri)
+        button.connect("toggled", self.on_tab_toggled, tab)
+        tab["button"] = button
+        self.tab_list_box.append(button)
+
+        self.tabs.append(tab)
+        self.update_tab_buttons()
+        self.switch_to_tab(tab)
+        webview.load_uri(uri)
+        return tab
+
+    def update_tab_buttons(self):
+        for tab in self.tabs:
+            title = tab["webview"].get_title()
+            label = title if title else _("New Tab")
+            tab["button"].set_label(label)
+            tab["button"].set_tooltip_text(tab["webview"].get_uri() or "")
+
+    def switch_to_tab(self, tab):
+        if self.current_tab is tab:
+            tab["button"].set_active(True)
+            return
+
+        self.current_tab = tab
+        self.toast_overlay.set_child(tab["webview"])
+        for other in self.tabs:
+            other["button"].set_active(other is tab)
+
+        self.on_load_changed(tab["webview"], WebKit.LoadEvent.COMPLETED)
+
+    def on_tab_toggled(self, button, tab):
+        if button.get_active():
+            self.switch_to_tab(tab)
+        else:
+            # prevent deactivating the active tab by clicking it
+            button.set_active(True)
+
+    def close_current_tab(self):
+        if self.current_tab is None:
+            return
+        if len(self.tabs) <= 1:
+            self.close()
+            return
+        self.close_tab(self.current_tab)
+
+    def close_tab(self, tab):
+        index = self.tabs.index(tab)
+        self.tabs.remove(tab)
+        self.tab_list_box.remove(tab["button"])
+
+        was_current = tab is self.current_tab
+        tab["webview"].terminate_web_process()
+        tab["webview"].set_parent(None)
+
+        if not self.tabs:
+            self.close()
+            return
+
+        if was_current:
+            next_tab = self.tabs[min(index, len(self.tabs) - 1)]
+            self.switch_to_tab(next_tab)
+
+        self.update_tab_buttons()
+
+    def on_show_tabs(self, action, parameter):
+        self.tabs_revealer.set_reveal_child(
+            not self.tabs_revealer.get_reveal_child()
+        )
+
+    def on_title_changed(self, webview, param):
+        self.update_tab_buttons()
+        if webview is self.get_current_webview_or_none():
+            title = webview.get_title()
+            if title:
+                self.set_title(f"{title} - {self.state['name']}")
+            else:
+                self.set_title(self.state["name"])
+
     def on_reload_clicked(self, button):
+        webview = self.get_current_webview_or_none()
+        if webview is None:
+            return
         if button.get_icon_name() == "process-stop-symbolic":
-            self.webview.stop_loading()
+            webview.stop_loading()
             self.reload_button.set_icon_name("view-refresh-symbolic")
             button.set_tooltip_text(_("Reload"))
             self.progressbar.set_visible(False)
         else:
-            self.webview.reload()
+            webview.reload()
             self.reload_button.set_icon_name("process-stop-symbolic")
             button.set_tooltip_text(_("Stop"))
 
     def on_load_progress(self, webview, progress):
-        self.progressbar.set_fraction(webview.get_estimated_load_progress())
+        if webview is self.get_current_webview_or_none():
+            self.progressbar.set_fraction(webview.get_estimated_load_progress())
 
     def on_context_menu(self, webview, context_menu, hit_test_result):
         if hit_test_result.context_is_editable() and not (
@@ -212,16 +388,24 @@ class WebAppWindow(Adw.ApplicationWindow):
         return True
 
     def on_load_changed(self, webview, event):
+        if webview is not self.get_current_webview_or_none():
+            # background tabs should not control the shared chrome widgets
+            return
         if event == WebKit.LoadEvent.STARTED:
-            self.progressbar.set_visible(True)
+            if self.state["loading_bar"]:
+                self.progressbar.set_visible(True)
             self.reload_button.set_icon_name("process-stop-symbolic")
             self.reload_button.set_tooltip_text(_("Stop"))
         elif event == WebKit.LoadEvent.FINISHED:
             self.progressbar.set_visible(False)
             self.reload_button.set_icon_name("view-refresh-symbolic")
             self.reload_button.set_tooltip_text(_("Reload"))
-        self.back_button.set_sensitive(self.webview.can_go_back())
-        self.forward_button.set_sensitive(self.webview.can_go_forward())
+        self.back_button.set_sensitive(webview.can_go_back())
+        self.forward_button.set_sensitive(webview.can_go_forward())
+
+    def open_in_system_browser(self, uri):
+        launcher = Gtk.UriLauncher.new(uri)
+        launcher.launch(self, None, lambda launcher, result: None)
 
     def on_decide_policy(self, webview, decision, decision_type, state):
         if (
@@ -242,18 +426,33 @@ class WebAppWindow(Adw.ApplicationWindow):
                     .get_content_type()
                 )
 
-            if (
-                not self.domain_allowed(uri, state["url"], state["domain_matching"])
-            ) or (not self.webview.can_show_mime_type(content_type[0])):
-                os.system(f"xdg-open {uri}")
+            if not self.domain_allowed(uri, state["url"], state["domain_matching"]):
+                self.open_in_system_browser(uri)
                 self.toast_overlay.add_toast(
                     Adw.Toast.new(_("Link opened in system browser"))
                 )
                 decision.ignore()
+            elif not webview.can_show_mime_type(content_type[0]):
+                self.open_in_system_browser(uri)
+                self.toast_overlay.add_toast(
+                    Adw.Toast.new(_("File opened in system browser"))
+                )
+                decision.ignore()
 
     def on_create(self, uri, state):
-        if self.domain_allowed(uri, state["url"], state["domain_matching"]):
-            self.webview.load_uri(uri)
+        if not self.domain_allowed(uri, state["url"], state["domain_matching"]):
+            return None
+        if self.show_tabs:
+            # Open popup/new-window links in a new tab, like a browser does
+            self.new_tab(uri)
+        else:
+            self.webview_or_current_load(uri)
+        return None
+
+    def webview_or_current_load(self, uri):
+        webview = self.get_current_webview_or_none()
+        if webview is not None:
+            webview.load_uri(uri)
 
     def on_close(self, window, state):
         save_window_state(
@@ -261,9 +460,10 @@ class WebAppWindow(Adw.ApplicationWindow):
             self.is_maximized(),
             self.get_width(),
             self.get_height(),
-            self.webview.get_zoom_level(),
+            self._get_zoom(),
         )
-        self.webview.terminate_web_process()
+        for tab in self.tabs:
+            tab["webview"].terminate_web_process()
 
     def domain_allowed(self, new_uri, uri, strict) -> bool:
         new_parsed_uri = parse.urlparse(new_uri)
@@ -378,8 +578,22 @@ class WebAppWindow(Adw.ApplicationWindow):
     def on_hide(self, button):
         self.set_visible(False)
 
+    def update_chrome(self):
+        # Show the tab bar only when: tabs are enabled for this app,
+        # the headerbar is visible and the window is not fullscreen.
+        reveal = (
+            self.show_tabs
+            and self.headerbar.get_visible()
+            and not self.is_fullscreen()
+        )
+        self.tabs_revealer.set_reveal_child(reveal)
+
     def on_fullscreen(self):
-        self.toolbar.set_reveal_top_bars(not self.is_fullscreen())
+        if self.is_fullscreen():
+            self.toolbar.set_reveal_top_bars(False)
+        else:
+            self.toolbar.set_reveal_top_bars(True)
+        self.update_chrome()
 
     def toggle_fullscreen(self):
         self.unfullscreen() if self.is_fullscreen() else self.fullscreen()

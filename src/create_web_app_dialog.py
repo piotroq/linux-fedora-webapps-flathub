@@ -58,9 +58,16 @@ class CreateWebAppDialog(Adw.Dialog):
     def install_webapp(self, button):
         app_id = "webapp_" + str(uuid.uuid4()).replace("-", "_")
 
-        icon_path = paths.app_icon_file(app_id)
-        paintable = self.properties.avatar.draw_to_texture(1)
-        paintable.save_to_png(bytes(icon_path))
+        # Save the icon through WebAppProperties so a custom (or detected)
+        # icon is always persisted; on failure fall back to the generated
+        # avatar image instead of silently dropping the icon.
+        try:
+            icon_path = self.properties.save_icon(app_id)
+        except Exception as e:
+            print(e)
+            icon_path = paths.app_icon_file(app_id)
+            icon_path.parent.mkdir(parents=True, exist_ok=True)
+            self.properties.avatar.draw_to_texture(1).save_to_png(bytes(icon_path))
 
         text = self.properties.url_row.get_text()
         url = text if text != "" else "about:blank"
@@ -73,6 +80,7 @@ class CreateWebAppDialog(Adw.Dialog):
             "url": url,
             "icon": icon_path,
             "show_navigation": self.properties.show_navigation_row.get_active(),
+            "show_tabs": self.properties.show_tabs_row.get_active(),
             "domain_matching": self.properties.domain_matching_row.get_selected(),
             "loading_bar": self.properties.loading_bar_row.get_active(),
             "javascript": self.properties.javascript_row.get_active(),

@@ -43,8 +43,13 @@ template $WebAppProperties : Adw.Bin {
         }
 
         Adw.SwitchRow show_navigation_row {
-          title: _("Show Navigation Options");
-          subtitle: _("Show the buttons for back, forward and reload.");
+          title: _("Show Headerbar Menu");
+          subtitle: _("Show the headerbar with the buttons for back, forward and reload.");
+        }
+
+        Adw.SwitchRow show_tabs_row {
+          title: _("Show Tab Bar");
+          subtitle: _("Allow opening new tabs inside the web app, like in a browser.");
         }
 
         Adw.ComboRow domain_matching_row {

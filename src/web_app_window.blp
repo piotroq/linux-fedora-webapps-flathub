@@ -1,6 +1,24 @@
 using Gtk 4.0;
 using Adw 1;
 
+menu tabs_menu {
+  section {
+    attribute display-label = _("Tabs");
+    item {
+      label: _("New Tab");
+      action: "win.new-tab";
+    }
+    item {
+      label: _("Close Tab");
+      action: "win.close-tab";
+    }
+    item {
+      label: _("Show Tabs");
+      action: "win.show-tabs";
+    }
+  }
+}
+
 template $WebAppWindow : Adw.ApplicationWindow {
   default-width: 800;
   default-height: 600;
@@ -32,6 +50,16 @@ template $WebAppWindow : Adw.ApplicationWindow {
       }
 
       [end]
+      Gtk.MenuButton tabs_menu_button {
+        tooltip-text: _("Tabs");
+        icon-name: "tab-new-symbolic";
+        styles ["flat"]
+
+        primary: true;
+        menu-model: tabs_menu;
+      }
+
+      [end]
       Gtk.Button hide_button {
         tooltip-text: _("Send to Background");
         icon-name: "background-app-symbolic";
@@ -41,6 +69,37 @@ template $WebAppWindow : Adw.ApplicationWindow {
 
     content: Gtk.Box {
       orientation: vertical;
+
+      Gtk.Revealer tabs_revealer {
+        transition-type: slide-down;
+
+        Gtk.Box tabs_box {
+          orientation: horizontal;
+          spacing: 6;
+          margin-top: 6;
+          margin-bottom: 6;
+          margin-start: 6;
+          margin-end: 6;
+
+          Gtk.ScrolledWindow {
+            hscrollbar-policy: external;
+            vscrollbar-policy: never;
+            hexpand: true;
+
+            Gtk.Box tab_list_box {
+              orientation: horizontal;
+              spacing: 6;
+            };
+          }
+
+          Gtk.Button new_tab_button {
+            valign: center;
+            tooltip-text: _("New Tab");
+            icon-name: "list-add-symbolic";
+            styles ["flat"]
+          }
+        }
+      }
 
       Gtk.Overlay {
         Adw.ToastOverlay toast_overlay {
