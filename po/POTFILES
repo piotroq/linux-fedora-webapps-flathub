@@ -1,0 +1,11 @@
+data/net.codelogistics.webapps.desktop.in
+data/net.codelogistics.webapps.appdata.xml.in
+data/net.codelogistics.webapps.gschema.xml
+src/main.py
+src/window.py
+src/create_desktop_file.py
+src/edit_web_app_dialog.py
+src/create_web_app_dialog.py
+src/web_app_window.py
+src/url_dialog.py
+src/web_app_properties.py

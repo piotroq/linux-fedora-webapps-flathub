@@ -1,0 +1,328 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2025-10-23 16:48+0530\n"
+"PO-Revision-Date: 2025-10-27 20:09+0000\n"
+"Last-Translator: Outbreak2096 <outbreak2096@noreply.codeberg.org>\n"
+"Language-Team: Chinese (Simplified Han script) <https://"
+"translate.codeberg.org/projects/web-apps/web-apps/zh_Hans/>\n"
+"Language: zh_Hans\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Generator: Weblate 5.13.3\n"
+
+#. Translators: Do not translate portal
+#: src/create_desktop_file.py:62
+msgid "Portal error:"
+msgstr "门户错误："
+
+#: src/create_web_app_dialog.py:36 src/url_dialog.py:41 src/window.py:63
+msgid "Add Web App"
+msgstr "添加 Web 应用"
+
+#: src/create_web_app_dialog.py:47
+msgid "Install"
+msgstr "安装"
+
+#: src/create_web_app_dialog.py:48
+msgid "Create a new web app"
+msgstr "创建新的 Web 应用"
+
+#: src/create_web_app_dialog.py:56
+msgid "Warning: URL does not refer to a valid website"
+msgstr "警告：URL 未指向有效网站"
+
+#: src/edit_web_app_dialog.py:38
+msgid "Edit Web App"
+msgstr "编辑 Web 应用"
+
+#: src/edit_web_app_dialog.py:49
+msgid "Save"
+msgstr "保存"
+
+#: src/edit_web_app_dialog.py:50
+msgid "Save changes to the web app"
+msgstr "将更改保存到 Web 应用"
+
+#: src/main.py:84 src/window.py:46 src/window.py:57
+#: data/net.codelogistics.webapps.appdata.xml.in:5
+#: data/net.codelogistics.webapps.desktop.in:2
+msgid "Web Apps"
+msgstr "Web 应用"
+
+#: src/main.py:85 data/net.codelogistics.webapps.appdata.xml.in:6
+msgid "Install websites as apps"
+msgstr "将网站安装为应用"
+
+#. Translators: add your name here
+#: src/main.py:95
+msgid "Satvik Patwardhan"
+msgstr "Outbreak2096"
+
+#: src/parse_webpage.py:88 src/parse_webpage.py:115 src/parse_webpage.py:123
+msgid "Error accessing URL:"
+msgstr "访问 URL 时出错："
+
+#. SECRET google api. Do not trust.
+#: src/parse_webpage.py:96
+msgid ""
+"Google API for favicons being used... if correct favicon is not visible "
+"please file a bug report!"
+msgstr "正在使用 Google API 生成图标…如果无法看到正确的图标，请提交错误报告！"
+
+#: src/url_dialog.py:44
+msgid "Enter URL…"
+msgstr "输入 URL…"
+
+#: src/url_dialog.py:52 src/url_dialog.py:54
+msgid "Add"
+msgstr "添加"
+
+#: src/url_dialog.py:70 src/window.py:257
+msgid "Enter URL"
+msgstr "输入 URL"
+
+#: src/url_dialog.py:71
+msgid "Enter the URL of the Web App you want to add"
+msgstr "输入要添加的 Web 应用的 URL"
+
+#. title not found by html parser
+#: src/url_dialog.py:137
+msgid "New Web App"
+msgstr "新 Web 应用"
+
+#: src/web_app_properties.py:48
+msgid "Browse Icon"
+msgstr "浏览图标"
+
+#: src/web_app_properties.py:61
+msgid "Name"
+msgstr "名称"
+
+#: src/web_app_properties.py:70
+msgid "URL"
+msgstr "URL"
+
+#: src/web_app_properties.py:76
+msgid "Show Navigation Options"
+msgstr "显示导航选项"
+
+#: src/web_app_properties.py:77
+msgid "Show the buttons for back, forward and reload."
+msgstr "显示后退、前进和重新加载按钮。"
+
+#: src/web_app_properties.py:83
+msgid "Domain Matching"
+msgstr "域名匹配"
+
+#: src/web_app_properties.py:84
+msgid "Set which websites will be allowed to load in the web app."
+msgstr "设置允许在 Web 应用中加载哪些网站。"
+
+#: src/web_app_properties.py:86
+msgid "Domain and subdomains"
+msgstr "域和子域"
+
+#: src/web_app_properties.py:87
+msgid "Domain only"
+msgstr "仅限域名"
+
+#: src/web_app_properties.py:88
+msgid "Allow all"
+msgstr "允许全部"
+
+#: src/web_app_properties.py:95
+msgid "Show Loading Bars"
+msgstr "显示加载栏"
+
+#: src/web_app_properties.py:96
+msgid ""
+"A loading bar will be visible at the top of the web page when it is being "
+"loaded."
+msgstr "加载时，加载栏将显示在网页顶部。"
+
+#: src/web_app_properties.py:103
+msgid "Enable JavaScript"
+msgstr "启用 JavaScript"
+
+#: src/web_app_properties.py:104
+msgid "Enable web scripting."
+msgstr "启用 Web 脚本。"
+
+#: src/web_app_properties.py:111
+msgid "Incognito Browsing"
+msgstr "隐身浏览"
+
+#: src/web_app_properties.py:112
+msgid "Cookies and other data will not be stored."
+msgstr "Cookie 和其他数据将不会存储。"
+
+#: src/web_app_properties.py:121
+msgid "User Agent"
+msgstr "用户代理"
+
+#. Translators: this is for going back in the browser
+#: src/web_app_window.py:88
+msgid "Back"
+msgstr "后退"
+
+#. Translators: this is for going back in the browser
+#: src/web_app_window.py:97
+msgid "Forward"
+msgstr "前进"
+
+#: src/web_app_window.py:105 src/web_app_window.py:168
+#: src/web_app_window.py:191
+msgid "Reload"
+msgstr "重新加载"
+
+#: src/web_app_window.py:113
+msgid "Send to Background"
+msgstr "发送到后台"
+
+#: src/web_app_window.py:173 src/web_app_window.py:187
+msgid "Stop"
+msgstr "停止"
+
+#: src/web_app_window.py:212
+msgid "Link opened in system browser"
+msgstr "链接已在系统浏览器中打开"
+
+#. Translators: {} is the url of the website and it is necessary!
+#: src/web_app_window.py:284
+msgid "Allow {} access to your location?"
+msgstr "是否允许 {} 访问您的位置？"
+
+#. Translators: {} is the url of the website and it is necessary!
+#: src/web_app_window.py:287
+msgid "Allow {} to send notifications?"
+msgstr "是否允许 {} 发送通知？"
+
+#. Translators: {} is the url of the website and it is necessary!
+#: src/web_app_window.py:290
+msgid "Allow {} to install and use DRM?"
+msgstr "是否允许 {} 安装和使用 DRM？"
+
+#. Translators: {} is the url of the website and it is necessary!
+#: src/web_app_window.py:293
+msgid "Allow {} to access your clipboard?"
+msgstr "是否允许 {} 访问您的剪贴板？"
+
+#. Translators: {} is the url of the website and it is necessary!
+#: src/web_app_window.py:296
+msgid "Allow {} to access your microphone and/or camera?"
+msgstr "是否允许 {} 访问您的麦克风和/或相机？"
+
+#: src/web_app_window.py:297
+msgid "Yes"
+msgstr "是"
+
+#: src/web_app_window.py:297
+msgid "No"
+msgstr "否"
+
+#: src/web_app_window.py:324
+msgid "Save File"
+msgstr "保存文件"
+
+#: src/window.py:72
+msgid "Main Menu"
+msgstr "主菜单"
+
+#: src/window.py:77
+msgid "About"
+msgstr "关于"
+
+#: src/window.py:80 src/window.py:238
+msgid "Report Broken Website"
+msgstr "报告网站损坏"
+
+#: src/window.py:104
+msgid "Your Web Apps"
+msgstr "您的 Web 应用"
+
+#: src/window.py:120
+msgid "No Web Apps installed"
+msgstr "未安装 Web 应用"
+
+#: src/window.py:121
+msgid "Press the Add Web App button to create one"
+msgstr "按“添加 Web 应用”按钮创建一个"
+
+#. Translators: Keep the {} as it is
+#: src/window.py:156
+msgid "File {} broken! Maybe it was modified locally?"
+msgstr "文件 {} 已损坏！也许它是在本地修改的？"
+
+#: src/window.py:166
+msgid "Edit"
+msgstr "编辑"
+
+#: src/window.py:175
+msgid "Delete"
+msgstr "删除"
+
+#: src/window.py:250
+msgid "Website broken?"
+msgstr "网站损坏了？"
+
+#: src/window.py:263
+msgid "I can't install the website"
+msgstr "我无法安装网站"
+
+#: src/window.py:268
+msgid "The website is not opening/ working"
+msgstr "网站无法打开/运行"
+
+#: src/window.py:274 src/window.py:276
+msgid "Submit"
+msgstr "提交"
+
+#: data/net.codelogistics.webapps.appdata.xml.in:21
+msgid ""
+"Install websites as desktop apps, so that they appear in their own windows "
+"separate from any browsers installed. This is similar to the \"Install as "
+"App\" feature found in popular web browsers."
+msgstr ""
+"将网站作为桌面应用安装，使其显示在独立的窗口中，与安装的任何浏览器分开。这与"
+"流行浏览器中“作为应用安装”的功能类似。"
+
+#: data/net.codelogistics.webapps.appdata.xml.in:25
+msgid ""
+"It uses an internal browser isolated from the system browser, which can "
+"optionally be used in incognito mode. Links to websites other than the one "
+"installed open in a new browser window."
+msgstr ""
+"它使用与系统浏览器隔离的内部浏览器，可选择在隐身模式下使用。指向已安装网站以"
+"外的网站链接将在新浏览器窗口中打开。"
+
+#~ msgid "Install launcher"
+#~ msgstr "安装启动程序"
+
+#~ msgid ""
+#~ "Due to a change in the way web apps are installed, you will be asked to "
+#~ "re-install this web app's launcher."
+#~ msgstr ""
+#~ "由于 Web 应用安装方式的更改，您将被要求重新安装此 Web 应用的启动程序。"
+
+#~ msgid "Incomplete report"
+#~ msgstr "报告不完整"
+
+#~ msgid ""
+#~ "Please enter the URL and a detailed description (atleast 200 characters) "
+#~ "of the issue in English to help resolve it faster. Please make sure to "
+#~ "mention your desktop environment and distro."
+#~ msgstr ""
+#~ "请输入 URL 和问题的详细英文描述（至少 200 个字符），以帮助更快地解决问题。"
+#~ "请务必提及您的桌面环境和发行版。"
+
+#~ msgid "Enter details"
+#~ msgstr "输入详细信息"

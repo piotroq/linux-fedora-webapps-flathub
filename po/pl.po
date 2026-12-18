@@ -1,0 +1,340 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2025-10-23 16:48+0530\n"
+"PO-Revision-Date: 2025-02-25 07:52+0000\n"
+"Last-Translator: Eryk Michalak <gnu.ewm@protonmail.com>\n"
+"Language-Team: Polish <https://translate.codeberg.org/projects/web-apps/web-"
+"apps/pl/>\n"
+"Language: pl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 "
+"|| n%100>=20) ? 1 : 2;\n"
+"X-Generator: Weblate 5.9.2\n"
+
+#. Translators: Do not translate portal
+#: src/create_desktop_file.py:62
+msgid "Portal error:"
+msgstr "Błąd Portal:"
+
+#: src/create_web_app_dialog.py:36 src/url_dialog.py:41 src/window.py:63
+msgid "Add Web App"
+msgstr "Dodaj aplikację webową"
+
+#: src/create_web_app_dialog.py:47
+msgid "Install"
+msgstr "Zainstaluj"
+
+#: src/create_web_app_dialog.py:48
+msgid "Create a new web app"
+msgstr "Stwórz nową aplikację webową"
+
+#: src/create_web_app_dialog.py:56
+msgid "Warning: URL does not refer to a valid website"
+msgstr ""
+
+#: src/edit_web_app_dialog.py:38
+msgid "Edit Web App"
+msgstr "Edytuj aplikację webową"
+
+#: src/edit_web_app_dialog.py:49
+msgid "Save"
+msgstr "Zapisz"
+
+#: src/edit_web_app_dialog.py:50
+msgid "Save changes to the web app"
+msgstr "Zapisz zmiany w aplikacji webowej"
+
+#: src/main.py:84 src/window.py:46 src/window.py:57
+#: data/net.codelogistics.webapps.appdata.xml.in:5
+#: data/net.codelogistics.webapps.desktop.in:2
+msgid "Web Apps"
+msgstr "Aplikacje webowe"
+
+#: src/main.py:85 data/net.codelogistics.webapps.appdata.xml.in:6
+msgid "Install websites as apps"
+msgstr "Zainstaluj strony internetowe jako aplikacje"
+
+#. Translators: add your name here
+#: src/main.py:95
+msgid "Satvik Patwardhan"
+msgstr "Jakub Korta"
+
+#: src/parse_webpage.py:88 src/parse_webpage.py:115 src/parse_webpage.py:123
+msgid "Error accessing URL:"
+msgstr "Błąd dostępu do adresu URL:"
+
+#. SECRET google api. Do not trust.
+#: src/parse_webpage.py:96
+msgid ""
+"Google API for favicons being used... if correct favicon is not visible "
+"please file a bug report!"
+msgstr ""
+"Używane jest Google API do favicon... jeśli poprawna favicona nie jest "
+"widoczna, zgłoś błąd!"
+
+#: src/url_dialog.py:44
+#, fuzzy
+msgid "Enter URL…"
+msgstr "Wprowadź adres URL"
+
+#: src/url_dialog.py:52 src/url_dialog.py:54
+msgid "Add"
+msgstr "Dodaj"
+
+#: src/url_dialog.py:70 src/window.py:257
+msgid "Enter URL"
+msgstr "Wprowadź adres URL"
+
+#: src/url_dialog.py:71
+msgid "Enter the URL of the Web App you want to add"
+msgstr ""
+
+#. title not found by html parser
+#: src/url_dialog.py:137
+msgid "New Web App"
+msgstr "Nowa aplikacja webowa"
+
+#: src/web_app_properties.py:48
+msgid "Browse Icon"
+msgstr "Wybierz ikonę"
+
+#: src/web_app_properties.py:61
+msgid "Name"
+msgstr "Nazwa"
+
+#: src/web_app_properties.py:70
+msgid "URL"
+msgstr "Adres URL"
+
+#: src/web_app_properties.py:76
+msgid "Show Navigation Options"
+msgstr "Pokaż opcje nawigacji"
+
+#: src/web_app_properties.py:77
+msgid "Show the buttons for back, forward and reload."
+msgstr "Pokaż przyciski wstecz, dalej i odśwież."
+
+#: src/web_app_properties.py:83
+msgid "Domain Matching"
+msgstr "Dopasowywanie domen"
+
+#: src/web_app_properties.py:84
+msgid "Set which websites will be allowed to load in the web app."
+msgstr ""
+"Ustaw, które strony internetowe będą mogły się ładować w aplikacji webowej."
+
+#: src/web_app_properties.py:86
+msgid "Domain and subdomains"
+msgstr "Domena i subdomeny"
+
+#: src/web_app_properties.py:87
+msgid "Domain only"
+msgstr "Tylko domena"
+
+#: src/web_app_properties.py:88
+msgid "Allow all"
+msgstr "Pozwól na wszystkie"
+
+#: src/web_app_properties.py:95
+msgid "Show Loading Bars"
+msgstr "Pokaż paski ładowania"
+
+#: src/web_app_properties.py:96
+msgid ""
+"A loading bar will be visible at the top of the web page when it is being "
+"loaded."
+msgstr ""
+"Pasek ładowania będzie widoczny na górze strony podczas jej wczytywania."
+
+#: src/web_app_properties.py:103
+msgid "Enable JavaScript"
+msgstr "Włącz JavaScript"
+
+#: src/web_app_properties.py:104
+msgid "Enable web scripting."
+msgstr "Włącz obsługę skryptów."
+
+#: src/web_app_properties.py:111
+msgid "Incognito Browsing"
+msgstr "Prywatne przeglądanie"
+
+#: src/web_app_properties.py:112
+msgid "Cookies and other data will not be stored."
+msgstr "Ciasteczka i inne dane nie będą przechowywane."
+
+#: src/web_app_properties.py:121
+msgid "User Agent"
+msgstr "Identyfikator przeglądarki"
+
+#. Translators: this is for going back in the browser
+#: src/web_app_window.py:88
+msgid "Back"
+msgstr "Poprzednie"
+
+#. Translators: this is for going back in the browser
+#: src/web_app_window.py:97
+msgid "Forward"
+msgstr "Następne"
+
+#: src/web_app_window.py:105 src/web_app_window.py:168
+#: src/web_app_window.py:191
+msgid "Reload"
+msgstr "Odśwież"
+
+#: src/web_app_window.py:113
+msgid "Send to Background"
+msgstr ""
+
+#: src/web_app_window.py:173 src/web_app_window.py:187
+msgid "Stop"
+msgstr "Zatrzymaj"
+
+#: src/web_app_window.py:212
+msgid "Link opened in system browser"
+msgstr ""
+
+#. Translators: {} is the url of the website and it is necessary!
+#: src/web_app_window.py:284
+msgid "Allow {} access to your location?"
+msgstr "Zezwolić {} na dostęp do Twojej lokalizacji?"
+
+#. Translators: {} is the url of the website and it is necessary!
+#: src/web_app_window.py:287
+msgid "Allow {} to send notifications?"
+msgstr "Zezwolić {} na wysyłanie powiadomień?"
+
+#. Translators: {} is the url of the website and it is necessary!
+#: src/web_app_window.py:290
+msgid "Allow {} to install and use DRM?"
+msgstr "Zezwolić {} na instalację i używanie DRM?"
+
+#. Translators: {} is the url of the website and it is necessary!
+#: src/web_app_window.py:293
+msgid "Allow {} to access your clipboard?"
+msgstr "Zezwolić {} na dostęp do schowka?"
+
+#. Translators: {} is the url of the website and it is necessary!
+#: src/web_app_window.py:296
+msgid "Allow {} to access your microphone and/or camera?"
+msgstr "Zezwolić {} na dostęp do mikrofonu i/lub kamery?"
+
+#: src/web_app_window.py:297
+msgid "Yes"
+msgstr "Tak"
+
+#: src/web_app_window.py:297
+msgid "No"
+msgstr "Nie"
+
+#: src/web_app_window.py:324
+msgid "Save File"
+msgstr "Zapisz plik"
+
+#: src/window.py:72
+msgid "Main Menu"
+msgstr "Menu główne"
+
+#: src/window.py:77
+msgid "About"
+msgstr "O programie"
+
+#: src/window.py:80 src/window.py:238
+msgid "Report Broken Website"
+msgstr "Zgłoś niedziałającą stronę"
+
+#: src/window.py:104
+msgid "Your Web Apps"
+msgstr "Twoje aplikacje webowe"
+
+#: src/window.py:120
+msgid "No Web Apps installed"
+msgstr "Brak zainstalowanych aplikacji webowych"
+
+#: src/window.py:121
+msgid "Press the Add Web App button to create one"
+msgstr ""
+"Naciśnij przycisk „Dodaj aplikację webową”, aby utworzyć nową aplikację"
+
+#. Translators: Keep the {} as it is
+#: src/window.py:156
+msgid "File {} broken! Maybe it was modified locally?"
+msgstr "Plik {} uległ uszkodzeniu! Może został zmodyfikowany lokalnie?"
+
+#: src/window.py:166
+msgid "Edit"
+msgstr "Edytuj"
+
+#: src/window.py:175
+msgid "Delete"
+msgstr "Usuń"
+
+#: src/window.py:250
+msgid "Website broken?"
+msgstr "Problem ze stroną?"
+
+#: src/window.py:263
+msgid "I can't install the website"
+msgstr "Nie mogę zainstalować strony internetowej"
+
+#: src/window.py:268
+msgid "The website is not opening/ working"
+msgstr "Strona nie działa lub nie chce się otworzyć"
+
+#: src/window.py:274 src/window.py:276
+msgid "Submit"
+msgstr "Wyślij"
+
+#: data/net.codelogistics.webapps.appdata.xml.in:21
+msgid ""
+"Install websites as desktop apps, so that they appear in their own windows "
+"separate from any browsers installed. This is similar to the \"Install as "
+"App\" feature found in popular web browsers."
+msgstr ""
+"Instaluj strony internetowe jako aplikacje desktopowe, aby otwierały się w "
+"osobnych oknach, niezależnie od zainstalowanych przeglądarek. Jest to "
+"podobne do funkcji „Zainstaluj jako aplikację” dostępnej w popularnych "
+"przeglądarkach internetowych."
+
+#: data/net.codelogistics.webapps.appdata.xml.in:25
+msgid ""
+"It uses an internal browser isolated from the system browser, which can "
+"optionally be used in incognito mode. Links to websites other than the one "
+"installed open in a new browser window."
+msgstr ""
+"Używa wewnętrznej przeglądarki, odizolowanej od systemowej, którą można "
+"opcjonalnie uruchomić w trybie incognito. Linki do innych stron niż "
+"zainstalowana otwierają się w nowym oknie przeglądarki."
+
+#~ msgid "Install launcher"
+#~ msgstr "Zainstaluj launcher"
+
+#~ msgid ""
+#~ "Due to a change in the way web apps are installed, you will be asked to "
+#~ "re-install this web app's launcher."
+#~ msgstr ""
+#~ "Ze względu na zmianę sposobu instalacji aplikacji webowych zostaniesz "
+#~ "poproszony o ponowną instalację launchera tej aplikacji webowej."
+
+#~ msgid "Incomplete report"
+#~ msgstr "Niekompletny raport"
+
+#~ msgid ""
+#~ "Please enter the URL and a detailed description (atleast 200 characters) "
+#~ "of the issue in English to help resolve it faster. Please make sure to "
+#~ "mention your desktop environment and distro."
+#~ msgstr ""
+#~ "Podaj adres URL oraz szczegółowy opis problemu (co najmniej 200 znaków) w "
+#~ "języku angielskim, aby ułatwić jego rozwiązanie. Pamiętaj, aby wspomnieć "
+#~ "o swoim środowisku graficznym i dystrybucji."
+
+#~ msgid "Enter details"
+#~ msgstr "Podaj szczegóły"

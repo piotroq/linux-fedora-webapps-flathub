@@ -1,0 +1,345 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2025-10-23 16:48+0530\n"
+"PO-Revision-Date: 2026-02-04 11:29+0000\n"
+"Last-Translator: YoavRheims <yoavrheims@noreply.codeberg.org>\n"
+"Language-Team: French <https://translate.codeberg.org/projects/web-apps/web-"
+"apps/fr/>\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n > 1;\n"
+"X-Generator: Weblate 5.15.2\n"
+
+#. Translators: Do not translate portal
+#: src/create_desktop_file.py:62
+msgid "Portal error:"
+msgstr "Erreur du portal :"
+
+#: src/create_web_app_dialog.py:36 src/url_dialog.py:41 src/window.py:63
+msgid "Add Web App"
+msgstr "Ajouter une application Web"
+
+#: src/create_web_app_dialog.py:47
+msgid "Install"
+msgstr "Installer"
+
+#: src/create_web_app_dialog.py:48
+msgid "Create a new web app"
+msgstr "Créer une nouvelle application Web"
+
+#: src/create_web_app_dialog.py:56
+msgid "Warning: URL does not refer to a valid website"
+msgstr "Avertissement : l’URL ne correspond pas à un site Web valide"
+
+#: src/edit_web_app_dialog.py:38
+msgid "Edit Web App"
+msgstr "Modifier l’application Web"
+
+#: src/edit_web_app_dialog.py:49
+msgid "Save"
+msgstr "Enregistrer"
+
+#: src/edit_web_app_dialog.py:50
+msgid "Save changes to the web app"
+msgstr "Enregistrer les modifications apportées à l’application Web"
+
+#: src/main.py:84 src/window.py:46 src/window.py:57
+#: data/net.codelogistics.webapps.appdata.xml.in:5
+#: data/net.codelogistics.webapps.desktop.in:2
+msgid "Web Apps"
+msgstr "Applications Web"
+
+#: src/main.py:85 data/net.codelogistics.webapps.appdata.xml.in:6
+msgid "Install websites as apps"
+msgstr "Installer des sites web en tant qu’application"
+
+#. Translators: add your name here
+#: src/main.py:95
+msgid "Satvik Patwardhan"
+msgstr "Michée Besson"
+
+#: src/parse_webpage.py:88 src/parse_webpage.py:115 src/parse_webpage.py:123
+msgid "Error accessing URL:"
+msgstr "Impossible d’accéder à l’URL :"
+
+#. SECRET google api. Do not trust.
+#: src/parse_webpage.py:96
+msgid ""
+"Google API for favicons being used... if correct favicon is not visible "
+"please file a bug report!"
+msgstr ""
+"L’API Google pour les favicônes est utilisée… si la favicône n’est pas "
+"visible, veuillez soumettre un rapport de bug !"
+
+#: src/url_dialog.py:44
+msgid "Enter URL…"
+msgstr "Entrer l'URL"
+
+#: src/url_dialog.py:52 src/url_dialog.py:54
+msgid "Add"
+msgstr "Ajouter"
+
+#: src/url_dialog.py:70 src/window.py:257
+msgid "Enter URL"
+msgstr "Entrer l’URL"
+
+#: src/url_dialog.py:71
+msgid "Enter the URL of the Web App you want to add"
+msgstr "Entrez l'URL de l’application Web que vous souhaitez ajouter"
+
+#. title not found by html parser
+#: src/url_dialog.py:137
+msgid "New Web App"
+msgstr "Nouvelle application Web"
+
+#: src/web_app_properties.py:48
+msgid "Browse Icon"
+msgstr "Chercher une icône"
+
+#: src/web_app_properties.py:61
+msgid "Name"
+msgstr "Nom"
+
+#: src/web_app_properties.py:70
+msgid "URL"
+msgstr "URL"
+
+#: src/web_app_properties.py:76
+msgid "Show Navigation Options"
+msgstr "Montrer les options de navigation"
+
+#: src/web_app_properties.py:77
+msgid "Show the buttons for back, forward and reload."
+msgstr ""
+"Afficher les boutons pour revenir en arrière, revenir et charger à nouveau."
+
+#: src/web_app_properties.py:83
+msgid "Domain Matching"
+msgstr "Correspondance des domaines"
+
+#: src/web_app_properties.py:84
+msgid "Set which websites will be allowed to load in the web app."
+msgstr ""
+"Définir les sites web qui seront autorisés à être chargés dans l’application "
+"web."
+
+#: src/web_app_properties.py:86
+msgid "Domain and subdomains"
+msgstr "Domaine et sous-domaine"
+
+#: src/web_app_properties.py:87
+msgid "Domain only"
+msgstr "Domaine seulement"
+
+#: src/web_app_properties.py:88
+msgid "Allow all"
+msgstr "Tout autoriser"
+
+#: src/web_app_properties.py:95
+msgid "Show Loading Bars"
+msgstr "Montrer les barres de chargement"
+
+#: src/web_app_properties.py:96
+msgid ""
+"A loading bar will be visible at the top of the web page when it is being "
+"loaded."
+msgstr ""
+"Une barre de chargement sera visible en haut de la page web quand elle sera "
+"chargée."
+
+#: src/web_app_properties.py:103
+msgid "Enable JavaScript"
+msgstr "Activer JavaScript"
+
+#: src/web_app_properties.py:104
+msgid "Enable web scripting."
+msgstr "Activer les scripts web."
+
+#: src/web_app_properties.py:111
+msgid "Incognito Browsing"
+msgstr "Recherche incognito"
+
+#: src/web_app_properties.py:112
+msgid "Cookies and other data will not be stored."
+msgstr "Les cookies et autres données ne seront pas enregistrées."
+
+#: src/web_app_properties.py:121
+msgid "User Agent"
+msgstr "Agent utilisateur"
+
+#. Translators: this is for going back in the browser
+#: src/web_app_window.py:88
+msgid "Back"
+msgstr "Retour"
+
+#. Translators: this is for going back in the browser
+#: src/web_app_window.py:97
+msgid "Forward"
+msgstr "Suivant"
+
+#: src/web_app_window.py:105 src/web_app_window.py:168
+#: src/web_app_window.py:191
+msgid "Reload"
+msgstr "Rafraîchir"
+
+#: src/web_app_window.py:113
+msgid "Send to Background"
+msgstr "Envoyer en arrière-plan"
+
+#: src/web_app_window.py:173 src/web_app_window.py:187
+msgid "Stop"
+msgstr "Arrêter"
+
+#: src/web_app_window.py:212
+msgid "Link opened in system browser"
+msgstr "Lien ouvert dans le navigateur du système"
+
+#. Translators: {} is the url of the website and it is necessary!
+#: src/web_app_window.py:284
+msgid "Allow {} access to your location?"
+msgstr "Autoriser {} à accéder à votre localisation ?"
+
+#. Translators: {} is the url of the website and it is necessary!
+#: src/web_app_window.py:287
+msgid "Allow {} to send notifications?"
+msgstr "Autoriser {} à envoyer des notifications ?"
+
+#. Translators: {} is the url of the website and it is necessary!
+#: src/web_app_window.py:290
+msgid "Allow {} to install and use DRM?"
+msgstr "Autoriser {} à installer et à utiliser des DRM ?"
+
+#. Translators: {} is the url of the website and it is necessary!
+#: src/web_app_window.py:293
+msgid "Allow {} to access your clipboard?"
+msgstr "Autoriser {} à accéder à votre presse-papiers ?"
+
+#. Translators: {} is the url of the website and it is necessary!
+#: src/web_app_window.py:296
+msgid "Allow {} to access your microphone and/or camera?"
+msgstr "Autoriser {} à accéder à votre microphone et/ou à votre caméra ?"
+
+#: src/web_app_window.py:297
+msgid "Yes"
+msgstr "Oui"
+
+#: src/web_app_window.py:297
+msgid "No"
+msgstr "Non"
+
+#: src/web_app_window.py:324
+msgid "Save File"
+msgstr "Enregistrer le fichier"
+
+#: src/window.py:72
+msgid "Main Menu"
+msgstr "Menu principal"
+
+#: src/window.py:77
+msgid "About"
+msgstr "À propos"
+
+#: src/window.py:80 src/window.py:238
+msgid "Report Broken Website"
+msgstr "Signaler un site web dysfonctionnel"
+
+#: src/window.py:104
+msgid "Your Web Apps"
+msgstr "Vos applications Web"
+
+#: src/window.py:120
+msgid "No Web Apps installed"
+msgstr "Aucune application Web installée"
+
+#: src/window.py:121
+msgid "Press the Add Web App button to create one"
+msgstr ""
+"Cliquez sur le bouton « Ajouter une application Web » pour en créer une"
+
+#. Translators: Keep the {} as it is
+#: src/window.py:156
+msgid "File {} broken! Maybe it was modified locally?"
+msgstr "Fichier {} corrompu ! Peut-être a-t-il été modifié en local ?"
+
+#: src/window.py:166
+msgid "Edit"
+msgstr "Modifier"
+
+#: src/window.py:175
+msgid "Delete"
+msgstr "Supprimer"
+
+#: src/window.py:250
+msgid "Website broken?"
+msgstr "Le site web ne fonctionne pas ?"
+
+#: src/window.py:263
+msgid "I can't install the website"
+msgstr "Je n’arrive pas à installer le site web"
+
+#: src/window.py:268
+msgid "The website is not opening/ working"
+msgstr "Le site web ne s’ouvre pas/ne fonctionne pas"
+
+#: src/window.py:274 src/window.py:276
+msgid "Submit"
+msgstr "Soumettre"
+
+#: data/net.codelogistics.webapps.appdata.xml.in:21
+msgid ""
+"Install websites as desktop apps, so that they appear in their own windows "
+"separate from any browsers installed. This is similar to the \"Install as "
+"App\" feature found in popular web browsers."
+msgstr ""
+"Installer des sites web en tant qu’applications de bureau, de sorte qu’ils "
+"apparaissent dans leur propre fenêtre, indépendamment des navigateurs "
+"installés. Cette fonction est similaire à la fonction « Installer en tant "
+"qu’application » que l’on trouve dans les navigateurs web les plus "
+"populaires."
+
+#: data/net.codelogistics.webapps.appdata.xml.in:25
+msgid ""
+"It uses an internal browser isolated from the system browser, which can "
+"optionally be used in incognito mode. Links to websites other than the one "
+"installed open in a new browser window."
+msgstr ""
+"Cette application utilise un navigateur interne isolé du navigateur du "
+"système, et peut être utilisé en mode incognito (optionnel). Les liens vers "
+"des sites web autres que celui installé s’ouvrent dans une nouvelle fenêtre "
+"du navigateur principal installé sur le système."
+
+#~ msgid "Install launcher"
+#~ msgstr "Installer le lanceur"
+
+#~ msgid ""
+#~ "Due to a change in the way web apps are installed, you will be asked to "
+#~ "re-install this web app's launcher."
+#~ msgstr ""
+#~ "En raison d’un changement dans la manière dont les applications web sont "
+#~ "installées, il vous sera demandé de réinstaller le lanceur de cette "
+#~ "application web."
+
+#~ msgid "Incomplete report"
+#~ msgstr "Signalement incomplet"
+
+#~ msgid ""
+#~ "Please enter the URL and a detailed description (atleast 200 characters) "
+#~ "of the issue in English to help resolve it faster. Please make sure to "
+#~ "mention your desktop environment and distro."
+#~ msgstr ""
+#~ "Veuillez saisir l’URL et une description détaillée (au moins 200 "
+#~ "caractères) du problème en anglais afin d’aider à le résoudre plus "
+#~ "rapidement. Veillez à mentionner votre environnement de bureau et votre "
+#~ "distribution."
+
+#~ msgid "Enter details"
+#~ msgstr "Saisir les détails"

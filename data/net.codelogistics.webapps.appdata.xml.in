@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>net.codelogistics.webapps</id>
+
+  <name>Web Apps</name>
+  <summary>Install websites as apps</summary>
+
+  <developer id="net.codelogistics">
+    <name translate="no">Satvik Patwardhan</name>
+  </developer>
+
+  <branding>
+    <color type="primary" scheme_preference="light">#a2d0ff</color>
+    <color type="primary" scheme_preference="dark">#1a5fb4</color>
+  </branding>
+
+  <metadata_license>FSFAP</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+
+  <description>
+    <p>
+      Install websites as desktop apps, so that they appear in their own windows separate from any browsers installed.
+      This is similar to the &quot;Install as App&quot; feature found in popular web browsers.
+    </p>
+    <p>
+      It uses an internal browser isolated from the system browser, which can optionally be used in incognito mode.
+      Links to websites other than the one installed open in a new browser window.
+    </p>
+    <p>NOTE FOR UBUNTU USERS: Ubuntu has a bug that prevents Web Apps from working. A workaround is avaiable at
+    https://etbe.coker.com.au/2024/04/24/ubuntu-24-04-bubblewrap/ (see https://codeberg.org/eyekay/webapps/issues/15
+    for details)</p>
+  </description>
+
+  <content_rating type="oars-1.0" />
+  <url type="homepage">https://codeberg.org/eyekay/webapps</url>
+  <url type="vcs-browser">https://codeberg.org/eyekay/webapps</url>
+  <url type="bugtracker">https://codeberg.org/eyekay/webapps/issues</url>
+  <url type="translate">https://translate.codeberg.org/engage/web-apps/</url>
+
+  <launchable type="desktop-id">net.codelogistics.webapps.desktop</launchable>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://codelogistics.net/webapps4.png</image>
+    </screenshot>
+    <screenshot>
+      <image>https://codelogistics.net/webapps5.png</image>
+    </screenshot>
+    <screenshot>
+      <image>https://codelogistics.net/webapps6.png</image>
+    </screenshot>
+  </screenshots>
+
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+
+  <supports>
+    <control>touch</control>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+
+  <releases>
+    <release version="0.6.0" date="2026-02-08">
+      <description translate="no">
+        <p>There are no user-facing changes in this release as the focus was on refactoring.
+        There is still more to be done in this respect in future releases but considerable progress has been made.</p>
+        <ul>
+          <li>The UI has been separated from the logic and is now fully written in Blueprint.</li>
+          <li>Formatting and refactoring (Gregor Niehl)</li>
+          <li>Translation updates (various)</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.5.12" date="2025-10-23">
+      <description translate="no">
+        <ul>
+          <li>UI improvements in main window and Add Web App dialog (Gregor Niehl)</li>
+          <li>New keyboard shortcuts (Gregor Niehl)</li>
+          <li>Web Apps now show proper icon in Phosh</li>
+          <li>Kabyle translation (butterflyoffire)</li>
+          <li>Arabic translation (irabosu)</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.5.11" date="2025-04-22">
+      <description translate="no">
+        <p>Web apps now store their data in individual profiles.</p>
+      </description>
+    </release>
+    <release version="0.5.10" date="2025-03-28">
+      <description translate="no">
+        <p>New icon (Micah Ilbery)</p>
+        <p>New workaround to install web apps due to broken portal.</p>
+      </description>
+    </release>
+    <release version="0.5.9" date="2025-02-15">
+      <description translate="no">
+        <p>- Fullscreen now disables the topbar for video (@pvermeer)</p>
+        <p>- Add warning when invalid URL is added</p>
+        <p>- Add toast message when external link is opened in system browser</p>
+        <p>- Add Web App dialog no longer opens multiple times when enter is pressed</p>
+        <p>- Fix 'create' does not account for Domain matching</p>
+        <p>- UI/ UX fixes</p>
+      </description>
+    </release>
+    <release version="0.5.8" date="2024-11-24">
+      <description translate="no">
+        <ul>
+          <li>Added support for zoom. The zoom level is saved and restored when the web app is closed and opened.</li>
+          <li>Added Spanish translation (Pompilos)</li>
+          <li>Updated Bengali translation (astro-ray)</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.5.7" date="2024-11-05">
+      <description translate="no">
+        <ul>
+          <li>Web Apps now display their proper icons again.</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.5.6" date="2024-10-02">
+      <description translate="no">
+        <ul>
+          <li>Web Apps now display their proper icons again.</li>
+          <li>Minor UI fixes.</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.5.5" date="2024-09-16">
+      <description translate="no">
+        <ul>
+          <li>Allow URLs like localhost as URLs for the web app.</li>
+          <li>Edit and delete icons are now monochrome as per GNOME HIG.</li>
+          <li>Minor UI fixes.</li>
+          <li>The link to Codeberg Weblate for translation is now visible in the appdata. (rene-coty)</li>
+          <li>Added Simplified Chinese translation. (Outbreak2096)</li>
+          <li>Updated French translations. (Napoleoon, rene-coty)</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.5.4" date="2024-08-19">
+      <description translate="no">
+        <ul>
+          <li>Added a "Send to Background" feature.</li>
+          <li>User agent is no longer hardcoded.</li>
+          <li>Favicons are now less likely to error out.</li>
+          <li>Updated UI.</li>
+          <li>Added Dutch, Turkish, Bengali and French translations.</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.5.3" date="2024-07-11">
+      <description translate="no">
+        <ul>
+          <li>Fixed a UI bug.</li>
+          <li>Switched to XDG Dynamic Launcher portal.</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.5.2" date="2024-07-09">
+      <description translate="no">
+        <ul>
+          <li>Desktop files are no longer visible if app in uninstalled.</li>
+          <li>Keyboard shortcus for back and forward.</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.5.1" date="2024-06-29">
+      <description translate="no">
+        <ul>
+          <li>Favicons are now loaded asynchronously with the libsoup library.</li>
+          <li>The app can now use other fallbacks if the favicon specifed by the page is in an unsupported format.</li>
+          <li>Minor UI fixes.</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.5.0" date="2024-06-28">
+      <description translate="no">
+        <ul>
+          <li>The "Create Web App" and "Edit Web App" dialogs have been revamped with a fresh UI and better support for fetching favicons.</li>
+          <li>Custom user agents can now be specified for web apps.</li>
+          <li>App names can now be in any language, include any special characters and be of any length.</li>
+          <li>Separate permission is no longer required to install a web app after clicking the Install button.</li>
+          <li>Improved support for desktop environments other than GNOME.</li>
+          <li>Improvements to PWA manifest support.</li>
+          <li>Minor UI improvements in the rest of the app.</li>
+          <li>Added Italian translations (thanks to Albano Battistella)</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.4.8" date="2024-06-21">
+      <description translate="no">
+        <p>Fixed websites with no PWA icons under 512x512. Added Hindi, Russian and Ukrainian translations.</p>
+      </description>
+    </release>
+    <release version="0.4.7" date="2024-06-18">
+      <description translate="no">
+        <p>Updated app metadata and screenshots. All windows can now be closed with Ctrl+W.</p>
+      </description>
+    </release>
+    <release version="0.4.6" date="2024-06-14">
+      <description translate="no">
+        <p>Added an "Add manually" option to the Add Web App dialog for users facing issues with the PWA lookup.</p>
+      </description>
+    </release>
+    <release version="0.4.5" date="2024-06-07">
+      <description translate="no">
+        <p>Added a 'Report Broken Website' button. Fixed some websites not being installed if their manifest used relative URLs.</p>
+      </description>
+    </release>
+    <release version="0.4.4" date="2024-06-03">
+      <description translate="no">
+        <p>Fixed some webpages not being opened due to trailing '/'. Fixed popup links not being opened.</p>
+      </description>
+    </release>
+    <release version="0.4.3" date="2024-05-25">
+      <description translate="no">
+        <p>Added preliminary support for PWA manifests (name, icon). Window size of web apps is now retained after closing the app. A few domains for logging in to sites and filling CAPCTHAs are now allowed by default.</p>
+      </description>
+    </release>
+    <release version="0.4.2" date="2024-05-21">
+      <description translate="no">
+        <p>Updated the application icon. Added support for notifications, geolocation and other permissions. Added support for blob downloads.</p>
+      </description>
+    </release>
+    <release version="0.4.1" date="2024-05-18">
+      <description translate="no">
+        <p>Fixed a bug where the installed web app's names could not contain numbers.</p>
+      </description>
+    </release>
+    <release version="0.4.0" date="2024-05-13">
+      <description translate="no">
+        <p>Ported the application to Adw. The program now handles downloads. Various bugs fixed.</p>
+      </description>
+    </release>
+    <release version="0.3.0" date="2024-02-20">
+      <description translate="no">
+        <p>Parts of the program have been rewritten to use XDG desktop portals.</p>
+      </description>
+    </release>
+  </releases>
+</component>
