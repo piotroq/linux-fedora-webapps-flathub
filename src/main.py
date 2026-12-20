@@ -26,7 +26,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 gi.require_version("Xdp", "1.0")
 
-from gi.repository import Adw, Gio, Gtk
+from gi.repository import Adw, Gio, GLib, Gtk
 
 from . import web_app_paths as paths
 from .web_app_paths import APP_ID
@@ -48,6 +48,13 @@ class WebappsApplication(Adw.Application):
             else:
                 # Translators: {} is the app-id and is necessary
                 print(_("Error app id unknown: {}").format(app_id))
+
+        # The desktop identifies a running window by the program name (the
+        # Wayland app-id and the X11 window class). GTK takes it from argv[0],
+        # which is "webapps" for every web app, so a window started from a Flatpak
+        # would be matched to the Web Apps browser instead of its own launcher.
+        # Announce the application id instead, which is unique per web app.
+        GLib.set_prgname(full_app_id)
 
         super().__init__(
             application_id=full_app_id,

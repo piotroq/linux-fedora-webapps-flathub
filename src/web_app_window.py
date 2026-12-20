@@ -63,14 +63,15 @@ class WebAppWindow(Adw.ApplicationWindow):
         self.state = state
         self.app_id = state["app_id"]
 
-        # Each web app gets its own application ID (net.codelogistics.webapps.<app_id>)
-        # and is registered as a separate desktop entry, so it appears and runs as an
-        # independent, isolated application - not as a window of the Web Apps browser.
-        Gio.Application.set_application_id(f"{APP_ID}.{self.app_id}")
-
+        # Each web app runs as its own application (net.codelogistics.webapps.<app_id>,
+        # see main.py) with its own launcher, so the desktop lists it apart from
+        # the Web Apps browser.
         self.network_session = self._create_network_session(state)
         self.tabs = []
         self.current_tab = None
+        # True while the tab buttons are updated by the window itself, so their
+        # "toggled" handlers do not react to it.
+        self.switching_tabs = False
 
         # Adwaita icons for web apps are stored under the app id as icon name,
         # e.g. net.codelogistics.webapps.webapp_xxx (icons/192x192/*.png).
@@ -82,20 +83,14 @@ class WebAppWindow(Adw.ApplicationWindow):
         self.set_property("icon-name", self.app_icon_name)
         self.connect("close-request", self.on_close, state)
 
-        application.create_action(
-            "close_webapp", lambda *_: self.close(), ["<primary>w"]
-        )
-
-        # Per-window actions so they always target the active window/tab
-        self.add_window_action(
-            "new-tab", lambda *_: self.new_tab(), ["<primary>t"]
-        )
+        # Per-window actions so they always target the active tab of this window.
+        self.add_window_action("new-tab", lambda *_: self.new_tab(), ["<primary>t"])
+        # Closing the last tab closes the window, so this is also how the
+        # window itself is closed.
         self.add_window_action(
             "close-tab", lambda *_: self.close_current_tab(), ["<primary>w"]
         )
         self.add_window_action("show-tabs", self.on_show_tabs)
-
-        self.toast_overlay.set_empty()
 
         if state["loading_bar"]:
             self.progressbar.set_visible(True)
@@ -104,7 +99,7 @@ class WebAppWindow(Adw.ApplicationWindow):
 
         # Translators: this is for going back in the browser
         self.back_button.connect("clicked", lambda button: self._current_call("go_back"))
-        application.create_action(
+        self.add_window_action(
             "back", lambda *_: self._current_call("go_back"), ["<alt>Left", "Back"]
         )
 
@@ -112,7 +107,7 @@ class WebAppWindow(Adw.ApplicationWindow):
         self.forward_button.connect(
             "clicked", lambda button: self._current_call("go_forward")
         )
-        application.create_action(
+        self.add_window_action(
             "forward",
             lambda *_: self._current_call("go_forward"),
             ["<alt>Right", "Forward"],
@@ -122,29 +117,19 @@ class WebAppWindow(Adw.ApplicationWindow):
         self.hide_button.connect("clicked", self.on_hide)
         self.new_tab_button.connect("clicked", lambda button: self.new_tab())
 
-        # The headerbar (menu bar of the browser-like window) can be hidden
-        # per web app. When it is hidden, the window acts as a standalone
-        # application window without any browser chrome.
+        # The header bar (the browser menu with back, forward, reload and the
+        # tabs menu) can be shown or hidden per web app. When it is hidden,
+        # the window shows the web page alone.
         show_headerbar = state["show_navigation"]
         self.headerbar.set_visible(show_headerbar)
-        self.toolbar.set_top_bar_style(
-            Adw.ToolbarStyle.FLAT if show_headerbar else Adw.ToolbarStyle.REVEALED
-        )
-        for button in (
-            self.back_button,
-            self.forward_button,
-            self.reload_button,
-            self.hide_button,
-            self.tabs_menu_button,
-        ):
-            button.set_visible(show_headerbar)
 
-        # Tab bar visibility can be toggled at runtime (e.g. fullscreen),
-        # so use a revealer; only reveal it when the feature is enabled.
+        # Tabs can be enabled per web app, independently of the header bar.
         self.show_tabs = bool(state.get("show_tabs", False))
-        self.tabs_revealer.set_reveal_child(False)
         if not self.show_tabs:
-            self.tabs_menu_button.set_visible(False)
+            # Without the tab bar there is no way to switch back to a tab, so
+            # opening tabs is unavailable. Closing still closes the window.
+            for name in ("new-tab", "show-tabs"):
+                self.lookup_action(name).set_enabled(False)
 
         self.connect("notify::fullscreened", lambda *_: self.on_fullscreen())
 
@@ -157,23 +142,23 @@ class WebAppWindow(Adw.ApplicationWindow):
         self.new_tab(state["url"])
         self.update_chrome()
 
-        application.create_action(
+        self.add_window_action(
             "zoom-in",
             lambda *_: self._set_zoom(self._get_zoom() + 0.1),
             ["<ctrl>plus"],
         )
-        application.create_action(
+        self.add_window_action(
             "zoom-out",
             lambda *_: self._set_zoom(self._get_zoom() - 0.1),
             ["<ctrl>minus"],
         )
-        application.create_action(
+        self.add_window_action(
             "zoom-restore", lambda *_: self._set_zoom(1), ["<ctrl>0"]
         )
-        application.create_action(
+        self.add_window_action(
             "reload", lambda *_: self._current_call("reload"), ["<Control>r"]
         )
-        application.create_action(
+        self.add_window_action(
             "fullscreen", lambda *_: self.toggle_fullscreen(), ["F11"]
         )
 
@@ -199,7 +184,7 @@ class WebAppWindow(Adw.ApplicationWindow):
         action.connect("activate", callback)
         self.add_action(action)
         if shortcuts:
-            self.set_accels_for_action(f"win.{name}", shortcuts)
+            self.get_application().set_accels_for_action(f"win.{name}", shortcuts)
 
     def _create_network_session(self, state):
         network_session = WebKit.NetworkSession.new_ephemeral()
@@ -307,17 +292,30 @@ class WebAppWindow(Adw.ApplicationWindow):
 
         self.current_tab = tab
         self.toast_overlay.set_child(tab["webview"])
-        for other in self.tabs:
-            other["button"].set_active(other is tab)
+        # Updating the buttons below emits their "toggled" signals; ignore them,
+        # as the switch is already being done here.
+        self.switching_tabs = True
+        try:
+            for other in self.tabs:
+                other["button"].set_active(other is tab)
+        finally:
+            self.switching_tabs = False
 
-        self.on_load_changed(tab["webview"], WebKit.LoadEvent.COMPLETED)
+        # Bring the header bar buttons in line with the page shown now.
+        self.on_load_changed(tab["webview"], WebKit.LoadEvent.FINISHED)
 
     def on_tab_toggled(self, button, tab):
+        if self.switching_tabs:
+            return
         if button.get_active():
             self.switch_to_tab(tab)
         else:
             # prevent deactivating the active tab by clicking it
-            button.set_active(True)
+            self.switching_tabs = True
+            try:
+                button.set_active(True)
+            finally:
+                self.switching_tabs = False
 
     def close_current_tab(self):
         if self.current_tab is None:
@@ -333,12 +331,11 @@ class WebAppWindow(Adw.ApplicationWindow):
         self.tab_list_box.remove(tab["button"])
 
         was_current = tab is self.current_tab
-        tab["webview"].terminate_web_process()
-        tab["webview"].set_parent(None)
-
-        if not self.tabs:
-            self.close()
-            return
+        webview = tab["webview"]
+        webview.terminate_web_process()
+        # A page that is not shown is already detached; only the shown one has to be.
+        if webview.get_parent() is not None:
+            webview.unparent()
 
         if was_current:
             next_tab = self.tabs[min(index, len(self.tabs) - 1)]
@@ -579,20 +576,13 @@ class WebAppWindow(Adw.ApplicationWindow):
         self.set_visible(False)
 
     def update_chrome(self):
-        # Show the tab bar only when: tabs are enabled for this app,
-        # the headerbar is visible and the window is not fullscreen.
-        reveal = (
-            self.show_tabs
-            and self.headerbar.get_visible()
-            and not self.is_fullscreen()
-        )
-        self.tabs_revealer.set_reveal_child(reveal)
+        # Show the tab bar only when tabs are enabled for this app and the
+        # window is not fullscreen.
+        self.tabs_revealer.set_reveal_child(self.show_tabs and not self.is_fullscreen())
 
     def on_fullscreen(self):
-        if self.is_fullscreen():
-            self.toolbar.set_reveal_top_bars(False)
-        else:
-            self.toolbar.set_reveal_top_bars(True)
+        # Fullscreen shows the page alone: hide the header bar as well.
+        self.toolbar.set_reveal_top_bars(not self.is_fullscreen())
         self.update_chrome()
 
     def toggle_fullscreen(self):

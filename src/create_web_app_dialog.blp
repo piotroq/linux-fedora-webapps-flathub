@@ -1,6 +1,10 @@
 using Gtk 4.0;
 using Adw 1;
 
+// The texts marked for translation belong to the "webapps" text domain.
+// The installed launcher is called the same; the program name is not.
+translation-domain "webapps";
+
 template $CreateWebAppDialog : Adw.Dialog {
   title: _("Add Web App");
   content-width: 500;
