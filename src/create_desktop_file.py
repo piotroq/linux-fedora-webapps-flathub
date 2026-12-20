@@ -28,7 +28,12 @@ def name_desktop_file(app_id):
 
 
 def desktop_filer(parent, app_id, name):
-    write_desktop_file(parent, app_id, name, paths.app_icon_file(app_id))
+    # The launcher gets the icon saved for it by WebAppProperties.save_icon,
+    # which is larger than the window icon and sized for the picture.
+    launcher_icon = paths.app_launcher_icon(app_id)
+    if not launcher_icon.exists():
+        launcher_icon = paths.app_icon_file(app_id)
+    write_desktop_file(parent, app_id, name, launcher_icon)
 
 
 def write_desktop_file(parent, app_id, name, icon_path):

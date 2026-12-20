@@ -45,6 +45,10 @@ def app_icon_file(app_id):
     return ICONS_DIR / f"{APP_ID}.{app_id}.png"
 
 
+def app_launcher_icon(app_id):
+    return app_data_dir(app_id) / "launcher.png"
+
+
 @migrate_legacy_path(legacy.app_webkitgtk_data)
 def app_webkitgtk_data(app_id):
     return app_data_dir(app_id) / "webkitgtk"

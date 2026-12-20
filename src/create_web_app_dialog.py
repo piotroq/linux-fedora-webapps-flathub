@@ -21,7 +21,6 @@ import uuid
 
 from gi.repository import Adw, Gtk
 
-from . import web_app_paths as paths
 from .create_desktop_file import desktop_filer
 from .web_app_properties import WebAppProperties
 from .web_app_state import save_state
@@ -58,16 +57,7 @@ class CreateWebAppDialog(Adw.Dialog):
     def install_webapp(self, button):
         app_id = "webapp_" + str(uuid.uuid4()).replace("-", "_")
 
-        # Save the icon through WebAppProperties so a custom (or detected)
-        # icon is always persisted; on failure fall back to the generated
-        # avatar image instead of silently dropping the icon.
-        try:
-            icon_path = self.properties.save_icon(app_id)
-        except Exception as e:
-            print(e)
-            icon_path = paths.app_icon_file(app_id)
-            icon_path.parent.mkdir(parents=True, exist_ok=True)
-            self.properties.avatar.draw_to_texture(1).save_to_png(bytes(icon_path))
+        icon_path, launcher_icon_size = self.properties.save_icon(app_id)
 
         text = self.properties.url_row.get_text()
         url = text if text != "" else "about:blank"
@@ -79,6 +69,7 @@ class CreateWebAppDialog(Adw.Dialog):
             "name": self.properties.name_row.get_text(),
             "url": url,
             "icon": icon_path,
+            "launcher_icon_size": launcher_icon_size,
             "show_navigation": self.properties.show_navigation_row.get_active(),
             "show_tabs": self.properties.show_tabs_row.get_active(),
             "domain_matching": self.properties.domain_matching_row.get_selected(),

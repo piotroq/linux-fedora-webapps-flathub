@@ -33,6 +33,7 @@ def load_state(app_id):
     # Backfill options added in newer versions so old states keep working.
     state.setdefault("show_tabs", False)
     state.setdefault("user_agent", "")
+    state.setdefault("launcher_icon_size", None)
 
     return state
 

@@ -17,17 +17,52 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-import os
-import shutil
-import tempfile
+import zlib
 from pathlib import Path
 
 import gi
 
+gi.require_version("GdkPixbuf", "2.0")
 gi.require_version("WebKit", "6.0")
-from gi.repository import Adw, Gdk, Gio, GLib, Gtk, WebKit
+from gi.repository import Adw, Gdk, GdkPixbuf, Gio, GLib, Gtk, WebKit
 
 from . import web_app_paths as paths
+
+AVATAR_SIZE = 128
+# Pixel sizes the icon given to the launcher may have. 128 is left out: it is
+# the size used before, and an older launcher's icon may still be cached for it.
+LAUNCHER_ICON_MIN_SIZE = 129
+LAUNCHER_ICON_MAX_SIZE = 512  # the largest size the launcher portal accepts
+
+
+def launcher_icon_size(icon_bytes, previous_size=None):
+    """Return the pixel size to render the launcher icon of a picture at.
+
+    The launcher portal stores an icon at a path made from the launcher name and
+    the icon's pixel size, and GNOME Shell keeps an icon for that path cached
+    for the whole session. A changed picture saved at the same path would
+    therefore stay invisible until the next login. The size is derived from the
+    picture, so that each picture gets its own path, and is never the size
+    the launcher used before, so that a changed picture never reuses the path
+    of the icon shown before.
+
+    icon_bytes: the picture, as PNG data.
+    previous_size: the pixel size the launcher's icon had, if any.
+    """
+    count = LAUNCHER_ICON_MAX_SIZE - LAUNCHER_ICON_MIN_SIZE + 1
+    size = LAUNCHER_ICON_MIN_SIZE + zlib.crc32(icon_bytes) % count
+    if size == previous_size:
+        # Take the next size instead, starting again from the smallest.
+        size = LAUNCHER_ICON_MIN_SIZE + (size - LAUNCHER_ICON_MIN_SIZE + 1) % count
+    return size
+
+
+def load_icon_texture(path):
+    """Return a texture of the image file, or None if it cannot be read."""
+    try:
+        return Gdk.Texture.new_from_file(Gio.File.new_for_path(str(path)))
+    except GLib.Error:
+        return None
 
 
 @Gtk.Template(resource_path="/net/codelogistics/webapps/web_app_properties.ui")
@@ -77,19 +112,15 @@ class WebAppProperties(Adw.Bin):
         if state and "user_agent" in state:
             self.user_agent_row.set_text(state["user_agent"])
 
-        self.custom_icon = False
         icon = state["icon"]
         # The temporary placeholder used when no icon could be detected;
         # it may not exist on disk, so fall back to the generated avatar.
         if isinstance(icon, Path):
             icon = str(icon)
-        if icon and icon != "/tmp/tmp_webapps_icon.png" and Path(icon).exists():
-            try:
-                texture = Gdk.Texture.new_from_file(Gio.File.new_for_path(str(icon)))
+        if icon and Path(icon).exists():
+            texture = load_icon_texture(icon)
+            if texture is not None:
                 self.avatar.set_custom_image(texture)
-                self.custom_icon = True
-            except Exception as e:
-                print(e)
 
     def on_name_changed(self, row):
         self.avatar.set_text(row.get_text())
@@ -101,55 +132,49 @@ class WebAppProperties(Adw.Bin):
             try:
                 selected_icon = choose_dialog.open_finish(result).get_path()
             except GLib.Error:
+                # The file chooser was dismissed
                 return
 
-            # Use a unique temporary file per dialog instead of a fixed
-            # shared path (/tmp/webapps_icon.png), which could be stale,
-            # overwritten by another instance or missing - causing the
-            # custom icon to be silently dropped.
-            fd, icon_path = tempfile.mkstemp(prefix="webapps_icon_", suffix=".png")
-            os.close(fd)
-            try:
-                shutil.copyfile(selected_icon, icon_path)
-                texture = Gdk.Texture.new_from_file(Gio.File.new_for_path(icon_path))
-            except Exception as e:
-                Path(icon_path).unlink(missing_ok=True)
-                print(e)
+            texture = load_icon_texture(selected_icon)
+            if texture is None:
+                report = Gtk.AlertDialog.new()
+                # Translators: shown when the chosen icon file is not a readable image
+                report.set_message(_("Could not read the selected image."))
+                report.show(self.get_root())
                 return
-
             self.avatar.set_custom_image(texture)
-            self.custom_icon = True
 
-            # Keep the state's icon field pointing at an existing file so
-            # the custom icon is never lost while the dialog is open.
-            old = self.state_icon_path()
-            if old and old.startswith(tempfile.gettempdir()):
-                Path(old).unlink(missing_ok=True)
-            self._pending_icon = icon_path
-
-        def _noop(*args):
-            pass
-
-        pngfilter = Gtk.FileFilter.new()
-        pngfilter.set_name("PNG")
-        pngfilter.add_suffix("png")
-        choose_dialog.set_default_filter(pngfilter)
+        image_filter = Gtk.FileFilter.new()
+        image_filter.add_pixbuf_formats()
+        choose_dialog.set_default_filter(image_filter)
         choose_dialog.open(self.parent_window, None, choose_icon_finish)
 
-    def state_icon_path(self):
-        return getattr(self, "_pending_icon", None)
+    def save_icon(self, app_id, previous_launcher_size=None):
+        """Save the icon shown in the avatar for app_id.
 
-    def save_icon(self, app_id):
-        """Persist the currently shown icon for app_id.
-
-        Returns the path of the saved icon. Always redraws from the avatar
-        widget so the icon cannot go missing even if the source file was a
-        temporary one that has since been cleaned up.
+        The icon shown by the window is saved and its path returned. The icon
+        for the launcher is saved as well, at a size chosen by
+        launcher_icon_size(), which is returned alongside the path.
         """
         icon_path = paths.app_icon_file(app_id)
         icon_path.parent.mkdir(parents=True, exist_ok=True)
         paintable = self.avatar.draw_to_texture(1)
-        if not paintable.save_to_png(bytes(icon_path)):
-            raise RuntimeError(f"Could not save icon to {icon_path}")
-        return icon_path
+        if paintable is None:
+            raise RuntimeError("The icon could not be drawn")
+        icon_bytes = paintable.save_to_png_bytes().get_data()
+        size = launcher_icon_size(icon_bytes, previous_launcher_size)
+        icon_path.write_bytes(icon_bytes)
+
+        # Draw large, then scale down, so that the icon stays sharp at the
+        # chosen size.
+        launcher_icon_path = paths.app_launcher_icon(app_id)
+        launcher_icon_path.parent.mkdir(parents=True, exist_ok=True)
+        full = self.avatar.draw_to_texture(LAUNCHER_ICON_MAX_SIZE // AVATAR_SIZE)
+        full.save_to_png(bytes(launcher_icon_path))
+        launcher_icon = GdkPixbuf.Pixbuf.new_from_file(bytes(launcher_icon_path))
+        scaled = launcher_icon.scale_simple(
+            size, size, GdkPixbuf.InterpType.BILINEAR
+        )
+        scaled.savev(bytes(launcher_icon_path), "png", [], [])
+        return icon_path, size
 

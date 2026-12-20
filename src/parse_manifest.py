@@ -29,6 +29,37 @@ from gi.repository import GLib, Soup
 from .manifest_html_parser import ManifestHTMLParser
 
 
+def largest_icon(icons):
+    """Return the src of the icon to use from a manifest's "icons", or None.
+
+    The largest icon up to 512x512 is taken. Icons with no fixed size count as
+    that size, since they can be drawn at any size.
+    """
+    largest = None
+    largest_size = 0
+    for icon in icons:
+        if icon.get("purpose") == "monochrome":
+            continue
+        size = (
+            512
+            if icon.get("type") in ("image/svg", "image/svg+xml")
+            else declared_size(icon.get("sizes", ""))
+        )
+        if largest_size < size <= 512:
+            largest = icon.get("src")
+            largest_size = size
+    return largest
+
+
+def declared_size(sizes):
+    """Return the width in an icon's "sizes" value, or 512 for sizes like "any"."""
+    try:
+        return int(str(sizes).split("x")[0])
+    except ValueError:
+        return 512
+
+
+
 def get_website_data_from_manifest(dialog, url, cancellable):
     """Get the favicon and name from the given url through the manifest, if any."""
 
@@ -102,22 +133,9 @@ def get_website_data_from_manifest(dialog, url, cancellable):
                             name = manifest["name"]
 
                         if "icons" in manifest:
-                            max_size = [0, ""]
-                            for i in manifest["icons"]:
-                                if "purpose" in i and i["purpose"] == "monochrome":
-                                    continue
-                                size = int(i["sizes"].split("x")[0])
-                                if size > max_size[0] and size <= 512:
-                                    max_size = [size, i["src"]]
-                                if "type" in i and (
-                                    i["type"] == "image/svg"
-                                    or i["type"] == "image/svg+xml"
-                                ):
-                                    max_size = [512, i["src"]]
-
-                            if (
-                                max_size[1] == ""
-                            ):  # We only want icons upto 512x512 in size otherwise the dynamic launcher breaks.
+                            max_size[1] = largest_icon(manifest["icons"])
+                            if max_size[1] is None:
+                                # We only want icons upto 512x512 in size otherwise the dynamic launcher breaks.
                                 giveup = True
                                 return None
 
