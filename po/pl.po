@@ -314,6 +314,47 @@ msgstr ""
 "opcjonalnie uruchomić w trybie incognito. Linki do innych stron niż "
 "zainstalowana otwierają się w nowym oknie przeglądarki."
 
+#: src/web_app_properties.blp:46
+msgid "Show Headerbar Menu"
+msgstr "Pokaż menu paska nagłówka"
+
+#: src/web_app_properties.blp:47
+msgid "Show the headerbar with the buttons for back, forward and reload."
+msgstr "Pokaż pasek nagłówka z przyciskami poprzednie, następne i odśwież."
+
+#: src/web_app_properties.blp:51
+msgid "Show Tab Bar"
+msgstr "Pokaż pasek kart"
+
+#: src/web_app_properties.blp:52
+msgid "Allow opening new tabs inside the web app, like in a browser."
+msgstr "Otwieranie nowych kart w aplikacji webowej, tak jak w przeglądarce."
+
+#: src/web_app_window.blp:53
+msgid "Tabs"
+msgstr "Karty"
+
+#: src/web_app_window.blp:7 src/web_app_window.blp:96 src/web_app_window.py:284
+msgid "New Tab"
+msgstr "Nowa karta"
+
+#: src/web_app_window.blp:11
+msgid "Close Tab"
+msgstr "Zamknij kartę"
+
+#: src/web_app_window.blp:15
+msgid "Show Tabs"
+msgstr "Pokaż karty"
+
+#. Translators: shown when the chosen icon file is not a readable image
+#: src/web_app_properties.py:141
+msgid "Could not read the selected image."
+msgstr "Nie można odczytać wybranego obrazu."
+
+#: src/create_desktop_file.py:79
+msgid "Portal error: {}"
+msgstr "Błąd portalu: {}"
+
 #~ msgid "Install launcher"
 #~ msgstr "Zainstaluj launcher"
 

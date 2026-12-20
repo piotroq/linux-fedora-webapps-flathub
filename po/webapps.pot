@@ -297,3 +297,44 @@ msgid ""
 "optionally be used in incognito mode. Links to websites other than the one "
 "installed open in a new browser window."
 msgstr ""
+
+#: src/web_app_properties.blp:50
+msgid "Show Headerbar Menu"
+msgstr ""
+
+#: src/web_app_properties.blp:51
+msgid "Show the headerbar with the buttons for back, forward and reload."
+msgstr ""
+
+#: src/web_app_properties.blp:55
+msgid "Show Tab Bar"
+msgstr ""
+
+#: src/web_app_properties.blp:56
+msgid "Allow opening new tabs inside the web app, like in a browser."
+msgstr ""
+
+#: src/web_app_window.blp:57
+msgid "Tabs"
+msgstr ""
+
+#: src/web_app_window.blp:11 src/web_app_window.blp:100 src/web_app_window.py:284
+msgid "New Tab"
+msgstr ""
+
+#: src/web_app_window.blp:15
+msgid "Close Tab"
+msgstr ""
+
+#: src/web_app_window.blp:19
+msgid "Show Tabs"
+msgstr ""
+
+#. Translators: shown when the chosen icon file is not a readable image
+#: src/web_app_properties.py:141
+msgid "Could not read the selected image."
+msgstr ""
+
+#: src/create_desktop_file.py:79
+msgid "Portal error: {}"
+msgstr ""
