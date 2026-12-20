@@ -52,6 +52,14 @@ The workaround is to set the environment variable ``WEBKIT_DISABLE_DMABUF_RENDER
 
 You can build Web Apps by cloning this repository into GNOME Builder (either the Flatpak or the version shipped with your distro), which will handle all dependencies and build the Flatpak.
 
+To try a change without building the Flatpak, Web Apps can also be run straight from the source tree. It needs `blueprint-compiler`, `glib-compile-resources`, `msgfmt` and the libraries the app uses (PyGObject, GTK 4, libadwaita, WebKitGTK 6, libportal) installed on the system:
+
+```
+./run-dev.py
+```
+
+This opens the Web Apps window with the web apps already installed for your user. Run it with the id of a web app as argument to open that web app. Web apps created with this copy get a launcher that starts this copy, so they stop working when `build/dev` is removed until `run-dev.py` is run again. Unlike the Flatpak, this copy does not run in a sandbox, so it may behave differently from the installed app on the desktop.
+
 ## Code of Conduct
 
 Web Apps uses the [GNOME Code of Conduct](https://conduct.gnome.org/).
