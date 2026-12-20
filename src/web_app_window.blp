@@ -7,7 +7,6 @@ translation-domain "webapps";
 
 menu tabs_menu {
   section {
-    attribute display-label = _("Tabs");
     item {
       label: _("New Tab");
       action: "win.new-tab";
@@ -75,7 +74,7 @@ template $WebAppWindow : Adw.ApplicationWindow {
       orientation: vertical;
 
       Gtk.Revealer tabs_revealer {
-        transition-type: slide-down;
+        transition-type: slide_down;
 
         Gtk.Box tabs_box {
           orientation: horizontal;
@@ -93,7 +92,7 @@ template $WebAppWindow : Adw.ApplicationWindow {
             Gtk.Box tab_list_box {
               orientation: horizontal;
               spacing: 6;
-            };
+            }
           }
 
           Gtk.Button new_tab_button {
