@@ -46,6 +46,11 @@ template $WebAppProperties : Adw.Bin {
           title: _("URL");
         }
 
+        Adw.SwitchRow resume_session_row {
+          title: _("Continue From Where You Left Off");
+          subtitle: _("When the web app is started, restore the tabs and the position you were at when it was last closed.");
+        }
+
         Adw.SwitchRow show_navigation_row {
           title: _("Show Headerbar Menu");
           subtitle: _("Show the headerbar with the buttons for back, forward and reload.");

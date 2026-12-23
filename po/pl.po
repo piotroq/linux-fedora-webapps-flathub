@@ -322,11 +322,23 @@ msgstr "Pokaż menu paska nagłówka"
 msgid "Show the headerbar with the buttons for back, forward and reload."
 msgstr "Pokaż pasek nagłówka z przyciskami poprzednie, następne i odśwież."
 
+#: src/web_app_properties.blp:50
+msgid "Continue From Where You Left Off"
+msgstr "Kontynuuj od tego samego miejsca"
+
 #: src/web_app_properties.blp:51
+msgid ""
+"When the web app is started, restore the tabs and the position you were at "
+"when it was last closed."
+msgstr ""
+"Przy uruchomieniu aplikacji przywróć karty i miejsce, w którym ostatnio "
+"skończyłeś."
+
+#: src/web_app_properties.blp:55
 msgid "Show Tab Bar"
 msgstr "Pokaż pasek kart"
 
-#: src/web_app_properties.blp:52
+#: src/web_app_properties.blp:56
 msgid "Allow opening new tabs inside the web app, like in a browser."
 msgstr "Otwieranie nowych kart w aplikacji webowej, tak jak w przeglądarce."
 

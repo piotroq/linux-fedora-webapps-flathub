@@ -73,6 +73,7 @@ class WebAppProperties(Adw.Bin):
     select_icon_button = Gtk.Template.Child()
     name_row = Gtk.Template.Child()
     url_row = Gtk.Template.Child()
+    resume_session_row = Gtk.Template.Child()
     show_navigation_row = Gtk.Template.Child()
     show_tabs_row = Gtk.Template.Child()
     domain_matching_row = Gtk.Template.Child()
@@ -100,6 +101,7 @@ class WebAppProperties(Adw.Bin):
         if edit:
             self.show_navigation_row.set_active(state["show_navigation"])
             self.show_tabs_row.set_active(bool(state.get("show_tabs", False)))
+            self.resume_session_row.set_active(bool(state.get("resume_session", False)))
             self.domain_matching_row.set_selected(state["domain_matching"])
             self.loading_bar_row.set_active(state["loading_bar"])
             self.javascript_row.set_active(state["javascript"])

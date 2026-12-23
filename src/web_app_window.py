@@ -26,8 +26,10 @@ from . import web_app_paths as paths
 from .web_app_paths import APP_ID
 from .web_app_state import (
     load_permissions,
+    load_session,
     load_window_state,
     save_permissions,
+    save_session,
     save_window_state,
 )
 
@@ -35,6 +37,15 @@ gi.require_version("Adw", "1")
 gi.require_version("WebKit", "6.0")
 
 from gi.repository import Adw, GLib, Gio, Gtk, WebKit
+
+# How often the scroll position of the page shown now is remembered, in
+# seconds. It is remembered so that the web app can be opened where it was
+# left off.
+SCROLL_POLL_SECONDS = 2
+
+# How long to wait before a page is scrolled to the position it was left off
+# at. The page has to be shown and have the size it needs for that.
+SCROLL_RESTORE_DELAY_MS = 50
 
 
 @Gtk.Template(resource_path="/net/codelogistics/webapps/web_app_window.ui")
@@ -69,6 +80,8 @@ class WebAppWindow(Adw.ApplicationWindow):
         self.network_session = self._create_network_session(state)
         self.tabs = []
         self.current_tab = None
+        # The timer that remembers the scroll position of the page shown now.
+        self.scroll_timer = None
         # True while the tab buttons are updated by the window itself, so their
         # "toggled" handlers do not react to it.
         self.switching_tabs = False
@@ -131,6 +144,12 @@ class WebAppWindow(Adw.ApplicationWindow):
             for name in ("new-tab", "show-tabs"):
                 self.lookup_action(name).set_enabled(False)
 
+        # The tabs of the last run can be restored when the web app starts.
+        self.resume_session = bool(state.get("resume_session", False))
+        # The scroll position of a page can only be read with JavaScript, so
+        # it cannot be remembered when scripts are turned off.
+        self.can_read_scroll = bool(state.get("javascript", True))
+
         self.connect("notify::fullscreened", lambda *_: self.on_fullscreen())
 
         current_dir = Path(__file__).parent
@@ -139,8 +158,16 @@ class WebAppWindow(Adw.ApplicationWindow):
 
         if state["url"] == "":
             state["url"] = "about:blank"
-        self.new_tab(state["url"])
+        if not self.restore_session():
+            self.new_tab(state["url"])
         self.update_chrome()
+
+        if self.resume_session:
+            # The scroll position of the page shown now is remembered, so that
+            # the web app can be opened where it was left off.
+            self.scroll_timer = GLib.timeout_add_seconds(
+                SCROLL_POLL_SECONDS, self.on_scroll_timer
+            )
 
         self.add_window_action(
             "zoom-in",
@@ -255,7 +282,7 @@ class WebAppWindow(Adw.ApplicationWindow):
         if webview is not None:
             webview.set_zoom_level(level)
 
-    def new_tab(self, uri=None):
+    def new_tab(self, uri=None, scroll=None):
         if uri is None:
             uri = self.state["url"] or "about:blank"
 
@@ -263,6 +290,15 @@ class WebAppWindow(Adw.ApplicationWindow):
         tab = {
             "webview": webview,
             "button": None,
+            # Where the page was scrolled to, so that it can be restored.
+            "scroll": scroll,
+            # Where the page is to be scrolled to, while it was not shown yet.
+            # It is kept apart from the position above, so that it is not lost
+            # before the page was scrolled there.
+            "restore_scroll": scroll,
+            # True while the page of the tab is loaded. A page can only be
+            # scrolled when it is.
+            "loaded": False,
         }
 
         button = Gtk.ToggleButton.new()
@@ -290,6 +326,12 @@ class WebAppWindow(Adw.ApplicationWindow):
             tab["button"].set_active(True)
             return
 
+        if self.current_tab is not None:
+            # Remember where the page shown until now was scrolled to. The page
+            # of a tab that is not shown cannot be read, so this is the last
+            # chance to remember it.
+            self.remember_scroll(self.current_tab)
+
         self.current_tab = tab
         self.toast_overlay.set_child(tab["webview"])
         # Updating the buttons below emits their "toggled" signals; ignore them,
@@ -302,7 +344,11 @@ class WebAppWindow(Adw.ApplicationWindow):
             self.switching_tabs = False
 
         # Bring the header bar buttons in line with the page shown now.
-        self.on_load_changed(tab["webview"], WebKit.LoadEvent.FINISHED)
+        self.update_buttons(tab["webview"])
+
+        # The page of the tab is shown now, so it can be scrolled to where it
+        # was left off.
+        self.schedule_scroll_restore(tab)
 
     def on_tab_toggled(self, button, tab):
         if self.switching_tabs:
@@ -324,6 +370,146 @@ class WebAppWindow(Adw.ApplicationWindow):
             self.close()
             return
         self.close_tab(self.current_tab)
+
+    def remember_scroll(self, tab):
+        """Remember where the page of the tab is scrolled to."""
+        if not self.can_read_scroll:
+            return
+        if tab.get("restore_scroll") is not None:
+            # The page is to be scrolled to the position of the last session.
+            # That position is kept until the page is scrolled there, so that
+            # it is not lost.
+            return
+
+        webview = tab["webview"]
+
+        def done(view, task, _data):
+            try:
+                position = view.evaluate_javascript_finish(task).to_string()
+            except GLib.Error:
+                # The page is gone, or scripts are turned off.
+                return
+            x, _, y = position.partition(",")
+            try:
+                tab["scroll"] = (float(x), float(y))
+            except ValueError:
+                return
+
+        webview.evaluate_javascript(
+            "window.scrollX + ',' + window.scrollY", -1, None, None, None, done, None
+        )
+
+    def apply_scroll(self, tab):
+        """Scroll the page of the tab to where it was left off.
+
+        Returns False, so that it is not called again by the timeout that
+        scheduled it.
+        """
+        scroll = tab.get("restore_scroll")
+        if scroll is None:
+            return False
+
+        tab["restore_scroll"] = None
+        tab["webview"].evaluate_javascript(
+            f"window.scrollTo({scroll[0]}, {scroll[1]});",
+            -1,
+            None,
+            None,
+            None,
+            None,
+            None,
+        )
+        return False
+
+    def set_loaded(self, webview, loaded):
+        """Remember whether the page of a tab is loaded."""
+        for tab in self.tabs:
+            if tab["webview"] is webview:
+                tab["loaded"] = loaded
+                return
+
+    def schedule_scroll_restore(self, tab):
+        """Scroll the page of the tab to where it was left off.
+
+        The page has to be shown, loaded and have the size it needs before it
+        can be scrolled, so this is done a moment after the tab was switched
+        to.
+        """
+        if tab.get("restore_scroll") is None:
+            return
+        if not tab.get("loaded"):
+            # The page is not there yet. It is scrolled to where it was left
+            # off when it has finished loading.
+            return
+        if tab is not self.current_tab:
+            # A page that is not shown cannot be scrolled. It is scrolled to
+            # where it was left off when it is shown again.
+            return
+        GLib.timeout_add(SCROLL_RESTORE_DELAY_MS, self.apply_scroll, tab)
+
+    def on_scroll_timer(self):
+        if self.current_tab is not None:
+            self.remember_scroll(self.current_tab)
+        return GLib.SOURCE_CONTINUE
+
+    def restore_session(self):
+        """Open the tabs of the last session, when there is one to restore.
+
+        Returns True when the session was restored, so that the start URL of
+        the web app is not opened instead.
+        """
+        if not self.resume_session:
+            return False
+
+        session = load_session(self.app_id)
+        if not session:
+            return False
+
+        for saved in session.get("tabs") or []:
+            uri = saved.get("uri")
+            if not uri:
+                continue
+            self.new_tab(uri, scroll=self._saved_scroll(saved))
+
+        if not self.tabs:
+            return False
+
+        active = session.get("active") or 0
+        if 0 <= active < len(self.tabs):
+            self.switch_to_tab(self.tabs[active])
+        return True
+
+    def _saved_scroll(self, saved):
+        """Return the scroll position of a saved tab, if it has one."""
+        scroll = saved.get("scroll")
+        if not isinstance(scroll, (list, tuple)) or len(scroll) != 2:
+            return None
+        try:
+            return (float(scroll[0]), float(scroll[1]))
+        except (TypeError, ValueError):
+            return None
+
+    def save_last_session(self):
+        """Save the tabs of the session, so that they can be restored later."""
+        if self.state["incognito"]:
+            # Nothing is stored in incognito mode.
+            return
+
+        tabs = []
+        for tab in self.tabs:
+            uri = tab["webview"].get_uri()
+            if not uri:
+                continue
+            scroll = tab.get("scroll") or (0, 0)
+            tabs.append({"uri": uri, "scroll": [scroll[0], scroll[1]]})
+
+        active = 0
+        for index, tab in enumerate(self.tabs):
+            if tab is self.current_tab:
+                active = index
+                break
+
+        save_session(self.app_id, {"tabs": tabs, "active": active})
 
     def close_tab(self, tab):
         index = self.tabs.index(tab)
@@ -385,6 +571,11 @@ class WebAppWindow(Adw.ApplicationWindow):
         return True
 
     def on_load_changed(self, webview, event):
+        if event == WebKit.LoadEvent.STARTED:
+            self.set_loaded(webview, False)
+        elif event == WebKit.LoadEvent.FINISHED:
+            self.set_loaded(webview, True)
+
         if webview is not self.get_current_webview_or_none():
             # background tabs should not control the shared chrome widgets
             return
@@ -393,10 +584,24 @@ class WebAppWindow(Adw.ApplicationWindow):
                 self.progressbar.set_visible(True)
             self.reload_button.set_icon_name("process-stop-symbolic")
             self.reload_button.set_tooltip_text(_("Stop"))
+            self.update_history_buttons(webview)
         elif event == WebKit.LoadEvent.FINISHED:
-            self.progressbar.set_visible(False)
-            self.reload_button.set_icon_name("view-refresh-symbolic")
-            self.reload_button.set_tooltip_text(_("Reload"))
+            # The page is loaded now, so it can be scrolled to the position it
+            # was left off at.
+            self.schedule_scroll_restore(self.current_tab)
+            self.update_buttons(webview)
+        else:
+            self.update_history_buttons(webview)
+
+    def update_buttons(self, webview):
+        """Bring the header bar buttons in line with the page shown."""
+        self.progressbar.set_visible(False)
+        self.reload_button.set_icon_name("view-refresh-symbolic")
+        self.reload_button.set_tooltip_text(_("Reload"))
+        self.update_history_buttons(webview)
+
+    def update_history_buttons(self, webview):
+        """Enable the back and forward buttons as the page allows it."""
         self.back_button.set_sensitive(webview.can_go_back())
         self.forward_button.set_sensitive(webview.can_go_forward())
 
@@ -459,6 +664,11 @@ class WebAppWindow(Adw.ApplicationWindow):
             self.get_height(),
             self._get_zoom(),
         )
+        if self.resume_session:
+            self.save_last_session()
+        if self.scroll_timer is not None:
+            GLib.source_remove(self.scroll_timer)
+            self.scroll_timer = None
         for tab in self.tabs:
             tab["webview"].terminate_web_process()
 

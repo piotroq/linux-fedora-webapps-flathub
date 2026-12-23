@@ -9,3 +9,10 @@ src/create_web_app_dialog.py
 src/web_app_window.py
 src/url_dialog.py
 src/web_app_properties.py
+src/create_web_app_dialog.blp
+src/edit_web_app_dialog.blp
+src/report_broken_dialog.blp
+src/url_dialog.blp
+src/web_app_properties.blp
+src/web_app_window.blp
+src/window.blp

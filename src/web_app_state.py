@@ -34,6 +34,7 @@ def load_state(app_id):
     state.setdefault("show_tabs", False)
     state.setdefault("user_agent", "")
     state.setdefault("launcher_icon_size", None)
+    state.setdefault("resume_session", False)
 
     return state
 
@@ -79,3 +80,29 @@ def load_permissions(app_id):
     with path.open("r") as f:
         state = json.load(f)
     return state
+
+
+def save_session(app_id, session):
+    """Save the tabs of the last session of the web app."""
+    path = paths.app_session(app_id)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w") as f:
+        json.dump(session, f)
+
+
+def load_session(app_id):
+    """Return the tabs of the last session of the web app, if there are any."""
+    path = paths.app_session(app_id)
+    if not path.exists():
+        return None
+
+    with path.open("r") as f:
+        try:
+            session = json.load(f)
+        except json.JSONDecodeError | UnicodeDecodeError:
+            print(_("File {} broken! Maybe it was modified locally?").format(path))
+            return None
+
+    if not isinstance(session, dict):
+        return None
+    return session

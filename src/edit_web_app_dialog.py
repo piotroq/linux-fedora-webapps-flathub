@@ -19,6 +19,7 @@
 
 from gi.repository import Adw, Gtk
 
+from . import web_app_paths as paths
 from .create_desktop_file import desktop_filer
 from .web_app_properties import WebAppProperties
 from .web_app_state import save_state
@@ -69,6 +70,7 @@ class EditWebAppDialog(Adw.Dialog):
             "launcher_icon_size": launcher_icon_size,
             "show_navigation": self.properties.show_navigation_row.get_active(),
             "show_tabs": self.properties.show_tabs_row.get_active(),
+            "resume_session": self.properties.resume_session_row.get_active(),
             "domain_matching": self.properties.domain_matching_row.get_selected(),
             "loading_bar": self.properties.loading_bar_row.get_active(),
             "javascript": self.properties.javascript_row.get_active(),
@@ -76,6 +78,12 @@ class EditWebAppDialog(Adw.Dialog):
             "user_agent": self.properties.user_agent_row.get_text(),
         }
         save_state(state)
+
+        if not state["resume_session"]:
+            # The saved session is not used any more, so it is thrown away.
+            # Otherwise it would be restored again if the option was turned
+            # back on later.
+            paths.app_session(self.app_id).unlink(missing_ok=True)
 
         desktop_filer(self.parent_window, self.app_id, state["name"])
 

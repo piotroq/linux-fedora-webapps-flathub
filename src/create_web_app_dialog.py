@@ -72,6 +72,7 @@ class CreateWebAppDialog(Adw.Dialog):
             "launcher_icon_size": launcher_icon_size,
             "show_navigation": self.properties.show_navigation_row.get_active(),
             "show_tabs": self.properties.show_tabs_row.get_active(),
+            "resume_session": self.properties.resume_session_row.get_active(),
             "domain_matching": self.properties.domain_matching_row.get_selected(),
             "loading_bar": self.properties.loading_bar_row.get_active(),
             "javascript": self.properties.javascript_row.get_active(),

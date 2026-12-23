@@ -125,6 +125,7 @@ class WebAppsWindow(Adw.ApplicationWindow):
     def delete_row(self, button, app_id):
         aux_app_files = [
             paths.app_window_state(app_id),
+            paths.app_session(app_id),
             paths.app_webkitgtk_cookies(app_id),
             paths.app_icon_file(app_id),
         ]

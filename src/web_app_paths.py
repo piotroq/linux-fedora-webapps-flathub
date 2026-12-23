@@ -77,3 +77,7 @@ def app_window_state(app_id):
 @migrate_legacy_path(legacy.app_permissions_state)
 def app_permissions_state(app_id):
     return app_data_dir(app_id) / "permissions.json"
+
+
+def app_session(app_id):
+    return app_data_dir(app_id) / "session.json"
