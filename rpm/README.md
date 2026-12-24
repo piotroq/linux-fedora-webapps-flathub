@@ -16,9 +16,14 @@ The packages are built from the `main` branch with the spec file in the root of
 the repository:
 
 ```sh
-meson dist --no-tests
+meson setup build/rpm .
+meson dist -C build/rpm --no-tests
+cp build/rpm/meson-dist/webapps-*.tar.xz ~/rpmbuild/SOURCES/
 rpmbuild -ba net.codelogistics.webapps.spec
 ```
+
+The tarball is built from the committed state, so the tree has to be clean.
+`meson dist --allow-dirty` builds it from the working tree instead.
 
 The version of the packages follows the version of the app in `meson.build`,
 and the release in the spec file. A new build replaces the files here, so the
