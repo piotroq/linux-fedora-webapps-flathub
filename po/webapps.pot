@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: webapps\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 22:22+0100\n"
+"POT-Creation-Date: 2026-12-23 23:02+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -79,62 +79,66 @@ msgstr ""
 msgid "Portal error:"
 msgstr ""
 
-#: src/web_app_window.py:316 src/web_app_window.blp:11
+#: src/web_app_window.py:321 src/web_app_window.blp:15
+msgid "Close Tab"
+msgstr ""
+
+#: src/web_app_window.py:348 src/web_app_window.blp:11
 #: src/web_app_window.blp:100
 msgid "New Tab"
 msgstr ""
 
-#: src/web_app_window.py:527 src/web_app_window.py:559
+#: src/web_app_window.py:583 src/web_app_window.py:630
 #: src/web_app_window.blp:50
 msgid "Reload"
 msgstr ""
 
-#: src/web_app_window.py:532 src/web_app_window.py:555
+#: src/web_app_window.py:588 src/web_app_window.py:616
 msgid "Stop"
 msgstr ""
 
-#: src/web_app_window.py:592
+#: src/web_app_window.py:664
 msgid "Link opened in system browser"
 msgstr ""
 
-#: src/web_app_window.py:598
+#: src/web_app_window.py:670
 msgid "File opened in system browser"
 msgstr ""
 
-#: src/web_app_window.py:686
+#: src/web_app_window.py:758
 #, python-brace-format
 msgid "Allow {} access to your location?"
 msgstr ""
 
-#: src/web_app_window.py:691
+#: src/web_app_window.py:763
 #, python-brace-format
 msgid "Allow {} to send notifications?"
 msgstr ""
 
-#: src/web_app_window.py:696
+#: src/web_app_window.py:768
 #, python-brace-format
 msgid "Allow {} to install and use DRM?"
 msgstr ""
 
-#: src/web_app_window.py:701
+#: src/web_app_window.py:773
 #, python-brace-format
 msgid "Allow {} to access your clipboard?"
 msgstr ""
 
-#: src/web_app_window.py:706
+#: src/web_app_window.py:778
 #, python-brace-format
 msgid "Allow {} to access your microphone and/or camera?"
 msgstr ""
 
-#: src/web_app_window.py:710
+#: src/web_app_window.py:782
 msgid "Yes"
 msgstr ""
 
-#: src/web_app_window.py:710
+#: src/web_app_window.py:782
 msgid "No"
 msgstr ""
 
-#: src/web_app_window.py:738
+#: src/web_app_window.py:810
 msgid "Save File"
 msgstr ""
 
@@ -298,10 +302,6 @@ msgstr ""
 
 #: src/web_app_properties.blp:94
 msgid "User Agent"
-msgstr ""
-
-#: src/web_app_window.blp:15
-msgid "Close Tab"
 msgstr ""
 
 #: src/web_app_window.blp:19
