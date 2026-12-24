@@ -2,7 +2,7 @@
 
 Name:           %{app_id}
 Version:        0.5.7
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        Install websites as desktop applications
 
 License:        GPL-3.0-or-later
