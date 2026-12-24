@@ -34,9 +34,10 @@ from .web_app_state import (
 )
 
 gi.require_version("Adw", "1")
+gi.require_version("Gdk", "4.0")
 gi.require_version("WebKit", "6.0")
 
-from gi.repository import Adw, GLib, Gio, Gtk, WebKit
+from gi.repository import Adw, Gdk, GLib, Gio, Gtk, WebKit
 
 # How often the scroll position of the page shown now is remembered, in
 # seconds. It is remembered so that the web app can be opened where it was
@@ -290,6 +291,8 @@ class WebAppWindow(Adw.ApplicationWindow):
         tab = {
             "webview": webview,
             "button": None,
+            "close_button": None,
+            "box": None,
             # Where the page was scrolled to, so that it can be restored.
             "scroll": scroll,
             # Where the page is to be scrolled to, while it was not shown yet.
@@ -306,13 +309,38 @@ class WebAppWindow(Adw.ApplicationWindow):
         button.set_tooltip_text(uri)
         button.connect("toggled", self.on_tab_toggled, tab)
         tab["button"] = button
-        self.tab_list_box.append(button)
+
+        # The middle mouse button closes the tab, like it does in a browser.
+        middle_click = Gtk.GestureClick()
+        middle_click.set_button(Gdk.BUTTON_MIDDLE)
+        middle_click.connect("pressed", self.on_tab_middle_click, tab)
+        button.add_controller(middle_click)
+
+        close_button = Gtk.Button.new_from_icon_name("window-close-symbolic")
+        close_button.add_css_class("flat")
+        close_button.set_tooltip_text(_("Close Tab"))
+        close_button.connect("clicked", lambda button: self.close_tab(tab))
+        tab["close_button"] = close_button
+
+        # The title of the page and the button that closes the tab are shown
+        # next to each other. They cannot be one button, as a button cannot
+        # hold another one.
+        tab_box = Gtk.Box.new(Gtk.Orientation.HORIZONTAL, 0)
+        tab_box.append(button)
+        tab_box.append(close_button)
+        tab["box"] = tab_box
+
+        self.tab_list_box.append(tab_box)
 
         self.tabs.append(tab)
         self.update_tab_buttons()
         self.switch_to_tab(tab)
         webview.load_uri(uri)
         return tab
+
+    def on_tab_middle_click(self, gesture, n_press, x, y, tab):
+        """Close the tab when the middle mouse button is pressed on it."""
+        self.close_tab(tab)
 
     def update_tab_buttons(self):
         for tab in self.tabs:
@@ -365,9 +393,6 @@ class WebAppWindow(Adw.ApplicationWindow):
 
     def close_current_tab(self):
         if self.current_tab is None:
-            return
-        if len(self.tabs) <= 1:
-            self.close()
             return
         self.close_tab(self.current_tab)
 
@@ -514,7 +539,7 @@ class WebAppWindow(Adw.ApplicationWindow):
     def close_tab(self, tab):
         index = self.tabs.index(tab)
         self.tabs.remove(tab)
-        self.tab_list_box.remove(tab["button"])
+        self.tab_list_box.remove(tab["box"])
 
         was_current = tab is self.current_tab
         webview = tab["webview"]
@@ -522,6 +547,11 @@ class WebAppWindow(Adw.ApplicationWindow):
         # A page that is not shown is already detached; only the shown one has to be.
         if webview.get_parent() is not None:
             webview.unparent()
+
+        if not self.tabs:
+            # The last tab was closed, so the window goes with it.
+            self.close()
+            return
 
         if was_current:
             next_tab = self.tabs[min(index, len(self.tabs) - 1)]
